@@ -2,6 +2,7 @@ package mux
 
 import (
 	"bufio"
+	"cmp"
 	_ "embed"
 	"encoding/json"
 	"errors"
@@ -147,7 +148,7 @@ func (r Rex) viewers() []string {
 			ID string `json:"client_id"`
 		}
 	}
-	_ = rexJSON(&size, "block", "call", "-s", r.session, "-b", r.block, "size")
+	_ = rexJSON(&size, "block", "call", "-s", cmp.Or(r.session, r.block), "-b", r.block, "size")
 	cs := []string{size.Owner}
 	for _, d := range size.Desired {
 		cs = append(cs, d.ID)
@@ -303,7 +304,21 @@ func (Rex) Capture(p Pane) (string, error) {
 
 func (Rex) Inside() bool { return true }
 
-func (r Rex) Current() (string, error) { return r.session, nil }
+func (r Rex) Current() (string, error) {
+	if r.session != "" {
+		return r.session, nil
+	}
+	if r.block == "" {
+		return "", nil
+	}
+	var s struct {
+		ID string `json:"session_id"`
+	}
+	if err := rexJSON(&s, "session", "inspect", r.block, "--json"); err != nil {
+		return "", err
+	}
+	return s.ID, nil
+}
 
 func (r Rex) Images() kitty.Terminal { return kitty.Terminal{Draws: draws(r.term)} }
 
