@@ -22,7 +22,10 @@ separate flake with their own host file and secrets; see
 | `rex-server` | Rex server as a systemd user service                       |
 
 Some modules check a second role (`packages` adds fonts for `gui`, plus `pi` and
-Python for `personal`). The `theme` module applies everywhere.
+Python for `personal`). `dotfiles.rex.enable` lets a non-personal Mac opt in to
+Rex, and `dotfiles.rex.tailscale` controls Rex's built-in Tailscale server
+(defaulting to `true` on `personal` hosts and `false` otherwise). The `theme`
+module applies everywhere.
 
 Rex is the primary terminal. tmux (with Ghostty on macOS) is configured with the
 same key bindings and popups for machines without Rex.

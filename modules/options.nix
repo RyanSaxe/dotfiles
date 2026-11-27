@@ -95,5 +95,19 @@ in
       default = true;
       description = "Whether `theme` sets the desktop picture on a computer with the gui role. A computer whose desktop picture is managed elsewhere turns it off.";
     };
+
+    rex = {
+      enable = mkOption {
+        type = types.nullOr types.bool;
+        default = null;
+        description = "Whether a Mac configures Rex. Defaults to true when the host has the personal role, and false otherwise so work Macs can opt in explicitly.";
+      };
+      tailscale = mkOption {
+        type = types.bool;
+        default = lib.elem "personal" config.dotfiles.roles;
+        defaultText = lib.literalExpression ''lib.elem "personal" config.dotfiles.roles'';
+        description = "Whether Rex's built-in Tailscale server is enabled. Defaults to true on personal hosts and false on work hosts.";
+      };
+    };
   };
 }
