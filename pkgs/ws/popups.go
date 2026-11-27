@@ -1,6 +1,8 @@
 package main
 
 import (
+	"cmp"
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -202,4 +204,113 @@ func tilde(p string) string {
 		return "~" + p[len(home):]
 	}
 	return p
+}
+
+// pickItem is one row for rex.ui.pick, printed by `ws pick NAME --json`.
+type pickItem struct {
+	ID        string `json:"id"`
+	Title     string `json:"title"`
+	Subtitle  string `json:"subtitle,omitempty"`
+	Icon      string `json:"icon,omitempty"`
+	Detail    string `json:"detail,omitempty"`
+	SessionID string `json:"session_id,omitempty"`
+	WindowID  string `json:"window_id,omitempty"`
+	BlockID   string `json:"block_id,omitempty"`
+}
+
+func printPickJSON(b mux.Backend, name string) error {
+	var items []pickItem
+	var err error
+	switch name {
+	case "go":
+		items, err = goPickItems(b)
+	case "agents":
+		items, err = agentPickItems(b)
+	default:
+		return fmt.Errorf("--json only supports go or agents, not %s", name)
+	}
+	if err != nil {
+		return err
+	}
+	out, err := json.Marshal(items)
+	if err != nil {
+		return err
+	}
+	fmt.Println(string(out))
+	return nil
+}
+
+func goPickItems(b mux.Backend) ([]pickItem, error) {
+	fs := folders(func([]folder) {})
+	s, _ := b.Snapshot()
+	places := map[string]mux.Place{}
+	for _, p := range s.Places() {
+		if _, ok := places[p.Label]; !ok {
+			places[p.Label] = p
+		}
+	}
+	items := make([]pickItem, 0, len(fs))
+	for _, f := range fs {
+		at, open := places[labelFor(f.dir)]
+		icon := "folder"
+		if isWorktree(f.dir) {
+			icon = "branch"
+		}
+		detail := ""
+		switch {
+		case open && at.Named:
+			detail = "tab"
+		case open:
+			detail = "session"
+		case f.bookmark:
+			detail = "bookmark"
+		}
+		items = append(items, pickItem{ID: f.dir, Title: folderTitle(f.dir), Subtitle: tilde(f.dir), Icon: icon, Detail: detail})
+	}
+	return items, nil
+}
+
+func agentPickRank(p mux.Pane) int {
+	if p.NeedsYou || p.Status == mux.Blocked {
+		return needRank(p)
+	}
+	switch p.Status {
+	case mux.Error:
+		return 3
+	case mux.Done:
+		return 4
+	case mux.Working:
+		return 5
+	}
+	return 6
+}
+
+func agentPickItems(b mux.Backend) ([]pickItem, error) {
+	s, err := watched(b).Snapshot()
+	if err != nil {
+		return nil, err
+	}
+	ps := s.Agents()
+	slices.SortFunc(ps, func(a, b mux.Pane) int {
+		return cmp.Or(cmp.Compare(agentPickRank(a), agentPickRank(b)), b.Updated.Compare(a.Updated), cmp.Compare(a.ID, b.ID))
+	})
+	items := make([]pickItem, 0, len(ps))
+	for _, p := range ps {
+		app := p.App
+		if app == "claude-code" {
+			app = ""
+		}
+		sub := strings.Join(slices.DeleteFunc([]string{p.Label, tilde(p.Folder), app}, func(v string) bool { return v == "" }), " · ")
+		items = append(items, pickItem{
+			ID:        p.Session + "|" + p.ID,
+			Title:     cmp.Or(p.Title, p.Label),
+			Subtitle:  sub,
+			Icon:      "terminal",
+			Detail:    p.Status.String(),
+			SessionID: p.Session,
+			WindowID:  p.Tab,
+			BlockID:   p.ID,
+		})
+	}
+	return items, nil
 }

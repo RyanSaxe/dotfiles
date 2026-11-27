@@ -71,8 +71,12 @@ var commands = []command{
 	{
 		name: "open", group: "Projects and worktrees",
 		line: "ws open DIR", summary: "switch to the folder's tab or session, or open one",
-		args:  "DIR",
-		flags: []option{{"layout", "NAME", "the layout a new place opens with, agent by default"}, tabOption, sessionOption},
+		args: "DIR",
+		flags: []option{
+			{"layout", "NAME", "the layout a new place opens with, agent by default"},
+			{"client", "ID", "the Rex app to switch, even when stdout is not a terminal"},
+			tabOption, sessionOption,
+		},
 		about: `Switch to folder DIR's place, its tab or session, or open one for it when it has none.
 Outside Rex and tmux there is no terminal to open one in, so ws open fails.`,
 		more: placesHelp + `
@@ -90,6 +94,10 @@ Neovim, and file opens {file} in Neovim. A pane's run can use {agent}, {prompt},
 			s, err := c.start()
 			if err != nil {
 				return err
+			}
+			if client := c.flags["client"]; client != "" {
+				b = mux.Rex{Client: client}
+				s.show = true
 			}
 			return open(b, dir, s, true)
 		},
@@ -249,8 +257,11 @@ request merged.`,
 	{
 		name: "pick", group: "Popups",
 		line: "ws pick NAME", summary: "open a popup: go, worktrees, sessions, agents, inbox, reviews,\ntasks, theme, keys or files",
-		args:  "NAME",
-		flags: []option{{"client", "ID", "the Rex app a picked row switches, which Rex's keys pass. Without it,\nws switches the app that shows this terminal"}},
+		args: "NAME",
+		flags: []option{
+			{"client", "ID", "the Rex app a picked row switches, which Rex's keys pass. Without it,\nws switches the app that shows this terminal"},
+			{"json", "", "print go or agents items as JSON for rex.ui.pick instead of opening a popup"},
+		},
 		about: `Open popup NAME: go, worktrees, sessions, agents, inbox, reviews, tasks, theme, keys or
 files. The go popup has four tabs: Folders, Worktrees, Sessions and Agents. go opens it on
 Folders, and worktrees, sessions and agents open it on their own tab. Folders also lists the
@@ -280,8 +291,11 @@ the ones that work on the tab and the selected row:
   Ctrl-G                   show a diff
   Ctrl-O                   open the browser
 `,
-		examples: []string{"ws pick go", "ws pick theme"},
+		examples: []string{"ws pick go", "ws pick theme", "ws pick go --json"},
 		run: func(b mux.Backend, c call) error {
+			if c.flags["json"] == "true" {
+				return printPickJSON(agentBackend(b), c.args[0])
+			}
 			return pick(b, c.args[0])
 		},
 	},

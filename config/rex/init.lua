@@ -1,6 +1,7 @@
 -- Rex configuration: Rex's own default keys, the tmux keys from
 -- tmux/tmux.conf bound to the Rex actions that do the same thing, and popups
--- for `ws` and copy mode. Font and padding are app settings, not Lua.
+-- plus native command-palette actions for `ws`. Font and padding are app
+-- settings, not Lua.
 --
 -- Rex's Dark Mode and Light Mode themes come from theme/apps/terminal.nix,
 -- written to Rex's preferences by modules/home/rex.nix.
@@ -13,17 +14,15 @@
 
 local SHELL = "com.superlogical.terminal.shell"
 local TERMINAL = "com.superlogical.terminal"
--- ~/.config/rex links to this directory, so the scripts sit beside this file.
-local REX_DIR = assert(debug.getinfo(1, "S")).source:match("^@?(.*)/")
 local PREFIX = "ctrl+space>"
 
 -- Opens command in a float, starting in cwd when it isn't nil.
 --
--- When a float's command exits, Rex 0.1.0-preview.18 focuses the last pane
--- of the tab instead of the one the focus was on. So the command ends by
--- running close_float, which closes the float the way that focuses the right
--- pane. Once Rex focuses the right pane on its own, delete close_float and
--- run command as it is.
+-- When a float's command exits, Rex (still reproducible on 0.1.0-preview.25)
+-- focuses the last pane of the tab instead of the one the focus was on. So the
+-- command ends by running close_float, which closes the float the way that
+-- focuses the right pane. Once Rex focuses the right pane on its own, delete
+-- close_float and run command as it is.
 local function open_float(label, command, cwd)
   local closing = { "/bin/sh", "-c", '"$@"; rex --autostart=false do close_float', "float" }
   for _, arg in ipairs(command) do
@@ -95,10 +94,17 @@ rex.action({
   args = { name = "string" },
   run = function(ctx, args)
     local label = "ws " .. args.name
-    local command = { "ws", "pick", args.name, "--client", ctx.client_id }
-    local process = rex.block.call(TERMINAL, "process", { block_id = ctx.block_id })
-    local cwd = process and process.foreground and process.foreground.cwd
-    local layer, shown = float_of(ctx.block_id)
+    local command = { "ws", "pick", args.name }
+    if ctx.client_id ~= nil then
+      table.insert(command, "--client")
+      table.insert(command, ctx.client_id)
+    end
+    local cwd, layer, shown
+    if ctx.block_id ~= nil then
+      local process = rex.block.call(TERMINAL, "process", { block_id = ctx.block_id })
+      cwd = process and process.foreground and process.foreground.cwd
+      layer, shown = float_of(ctx.block_id)
+    end
     open_float(label, command, cwd)
     if layer ~= nil and shown:sub(1, 3) == "ws " then
       rex.session.close_layer({ layer_id = layer })
@@ -106,21 +112,124 @@ rex.action({
   end,
 })
 
--- Shows the pane's text in read-only Neovim to select and copy, as tmux's
--- copy mode does.
-rex.action({
-  name = "copy_mode",
-  title = "Copy Mode",
-  run = function(ctx)
-    open_float("copy", {
-      "zsh",
-      "-c",
-      'rex capture -s "$1" -b "$2" --trim | nvim -R -S "$3" -',
-      "copy-mode",
-      ctx.session_id,
-      ctx.block_id,
-      REX_DIR .. "/copy-mode.lua",
+local function ws_pick_items(name)
+  local res, err = rex.exec({ "ws", "pick", name, "--json" })
+  if res == nil then
+    error(err, 0)
+  end
+  if not res.ok then
+    error(res.stderr ~= "" and res.stderr or ("ws pick " .. name .. " failed"), 0)
+  end
+  local items, decode_err = rex.json.decode(res.stdout)
+  if items == nil then
+    error(decode_err, 0)
+  end
+  return items
+end
+
+local function ui_items(raw)
+  local items = {}
+  for _, item in ipairs(raw) do
+    table.insert(items, {
+      id = item.id,
+      title = item.title,
+      subtitle = item.subtitle,
+      icon = item.icon,
+      detail = item.detail,
     })
+  end
+  return items
+end
+
+rex.action({
+  name = "ws_go",
+  title = "Go to Project…",
+  category = "Workspace",
+  keywords = "ws folder repo worktree session",
+  run = function(ctx)
+    local dir = rex.ui.pick({
+      title = "Go to Project",
+      placeholder = "Filter folders…",
+      items = ui_items(ws_pick_items("go")),
+    })
+    if dir == nil then
+      return
+    end
+    local argv = { "ws", "open", dir }
+    if ctx.client_id ~= nil then
+      table.insert(argv, "--client")
+      table.insert(argv, ctx.client_id)
+    end
+    local res, err = rex.exec(argv)
+    if res == nil then
+      error(err, 0)
+    end
+    if not res.ok then
+      error(res.stderr ~= "" and res.stderr or "ws open failed", 0)
+    end
+  end,
+})
+
+rex.action({
+  name = "ws_agents",
+  title = "Switch Agent…",
+  category = "Workspace",
+  keywords = "ws agent claude codex blocked",
+  run = function()
+    local raw = ws_pick_items("agents")
+    ---@type table<string, table<string, any>>
+    local by_id = {}
+    for _, item in ipairs(raw) do
+      by_id[item.id] = item
+    end
+    local id = rex.ui.pick({
+      title = "Switch Agent",
+      placeholder = "Filter agents…",
+      items = ui_items(raw),
+    })
+    if id == nil then
+      return
+    end
+    local picked = by_id[id]
+    if picked == nil then
+      return
+    end
+    rex.session.focus_block({ session_id = picked.session_id, block_id = picked.block_id })
+    local sel = { session_id = picked.session_id }
+    if picked.window_id ~= nil and picked.window_id ~= "" then
+      sel.window_id = picked.window_id
+    end
+    rex.client.queue("session.select", sel)
+  end,
+})
+
+rex.action({
+  name = "ws_popup",
+  title = "Open ws Popup…",
+  category = "Workspace",
+  keywords = "ws popup reviews tasks worktrees theme keys",
+  run = function()
+    local name = rex.ui.pick({
+      title = "Open ws Popup",
+      placeholder = "Choose a popup…",
+      items = {
+        { id = "go", title = "Go (Folders)", icon = "folder" },
+        { id = "worktrees", title = "Worktrees", icon = "branch" },
+        { id = "sessions", title = "Sessions", icon = "terminal" },
+        { id = "agents", title = "Agents", icon = "code" },
+        { id = "reviews", title = "Inbox: Reviews", icon = "globe" },
+        { id = "tasks", title = "Inbox: Tasks", icon = "clock" },
+        { id = "theme", title = "Theme & Mascot", icon = "star" },
+        { id = "keys", title = "Keys Cheatsheet", icon = "gear" },
+      },
+    })
+    if name == nil then
+      return
+    end
+    local _, err = rex.invoke("ws_pick", { name = name })
+    if err ~= nil then
+      error(err, 0)
+    end
   end,
 })
 
@@ -188,5 +297,5 @@ rex.bind(PREFIX .. "c", "client.tab.new")
 rex.bind(PREFIX .. "s", "session.switch")
 rex.bind(PREFIX .. "z", "pane.zoom")
 rex.bind(PREFIX .. "x", "pane.close")
-rex.bind(PREFIX .. "[", "copy_mode")
+rex.bind(PREFIX .. "[", "pane.copy_mode.enter")
 rex.bind(PREFIX .. "ctrl+space", "pane.send_key", { key = "ctrl+space" })

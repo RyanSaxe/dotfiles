@@ -98,6 +98,7 @@ type start struct {
 	layout, agent, prompt, pr, file string
 	flags                           []string
 	openAs                          string // tab, session, or "" for the config's open_as
+	show                            bool   // switch the client even when stdout is not a terminal
 }
 
 // open shows dir's place, making it from the layout when there is none.
@@ -108,21 +109,29 @@ func open(b mux.Backend, dir string, s start, needsPlace bool) error {
 	if err != nil {
 		return err
 	}
-	place, found := snap.Find(labelFor(dir))
-	if !found && !b.Inside() && needsPlace {
-		return errors.New("there is no terminal to open a session in, so run this inside Rex or tmux")
+	place, found, err := findOrOpenPlace(b, snap, dir, s, needsPlace)
+	if err != nil {
+		return err
 	}
-	if !found && b.Inside() {
-		if place, err = openNewPlace(b, snap, dir, s); err != nil {
-			return err
-		}
-		found = true
-	}
-	if !found || !interactive {
+	if !found || (!interactive && !s.show) {
 		fmt.Println(dir)
 		return nil
 	}
 	return b.Show(place)
+}
+
+func findOrOpenPlace(b mux.Backend, snap mux.Snapshot, dir string, s start, needsPlace bool) (mux.Place, bool, error) {
+	if place, found := snap.Find(labelFor(dir)); found {
+		return place, true, nil
+	}
+	if !b.Inside() {
+		if needsPlace {
+			return mux.Place{}, false, errors.New("there is no terminal to open a session in, so run this inside Rex or tmux")
+		}
+		return mux.Place{}, false, nil
+	}
+	place, err := openNewPlace(b, snap, dir, s)
+	return place, err == nil, err
 }
 
 func openNewPlace(b mux.Backend, snap mux.Snapshot, dir string, s start) (mux.Place, error) {
