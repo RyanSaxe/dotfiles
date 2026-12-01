@@ -20,6 +20,21 @@ let
 
   personal = lib.elem "personal" cfg.roles;
   inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
+  # A work account's Codex requirements can forbid full access, and Codex then
+  # refuses to load a config that asks for it. A work computer runs Codex in
+  # its workspace sandbox and sends approval requests to Codex's auto-review.
+  codexAccess =
+    if lib.elem "work" cfg.roles then
+      {
+        approval_policy = "on-request";
+        approvals_reviewer = "auto_review";
+        default_permissions = ":workspace";
+      }
+    else
+      {
+        approval_policy = "never";
+        default_permissions = ":danger-full-access";
+      };
   # Rex runs on a personal Mac and on a Linux computer that runs its server,
   # as modules/home/rex.nix sets up.
   hasRex = (personal && isDarwin) || lib.elem "rex-server" cfg.roles;
@@ -364,7 +379,7 @@ lib.mkIf (lib.elem "base" cfg.roles) {
       enable = true;
       package = if isLinux then pkgs.codex else null;
       mutableSettings = true;
-      settings = {
+      settings = codexAccess // {
         model = "gpt-6.1-sol";
         model_reasoning_effort = "medium";
         # gpt-6.1-sol's largest window, compacted at 80% of it.
@@ -373,8 +388,6 @@ lib.mkIf (lib.elem "base" cfg.roles) {
         # An edit to the repo's file reaches Codex at the next home switch.
         developer_instructions = builtins.readFile ../../ai-harness/AGENTS.md;
         service_tier = "default";
-        approval_policy = "never";
-        default_permissions = ":danger-full-access";
         features = {
           daemon_auto_start = true;
           fast_mode = false;
