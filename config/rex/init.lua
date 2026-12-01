@@ -112,15 +112,47 @@ rex.action({
   end,
 })
 
-local function ws_pick_items(name)
-  local res, err = rex.exec({ "ws", "pick", name, "--json" })
+-- Rex Server launched by macOS LaunchServices only inherits /usr/bin:/bin, so
+-- rex.exec needs the Nix profile, Homebrew, and Rex's own CLI directory on PATH
+-- to find `ws` and the tools (`rex`, `git`, `gh`) that `ws` invokes.
+local function ws_env()
+  local home = os.getenv("HOME") or ""
+  local user = os.getenv("USER") or ""
+  local dirs = {}
+  if home ~= "" then
+    table.insert(
+      dirs,
+      home
+        .. "/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS"
+    )
+    table.insert(dirs, home .. "/.nix-profile/bin")
+    table.insert(dirs, home .. "/.local/state/nix/profile/bin")
+  end
+  if user ~= "" then
+    table.insert(dirs, "/etc/profiles/per-user/" .. user .. "/bin")
+  end
+  table.insert(dirs, "/run/current-system/sw/bin")
+  table.insert(dirs, "/opt/homebrew/bin")
+  table.insert(dirs, os.getenv("PATH") or "/usr/bin:/bin")
+  return { PATH = table.concat(dirs, ":") }
+end
+
+local WS_ENV = ws_env()
+
+local function ws_exec(argv, fallback_err)
+  local res, err = rex.exec(argv, { env = WS_ENV })
   if res == nil then
     error(err, 0)
   end
   if not res.ok then
-    error(res.stderr ~= "" and res.stderr or ("ws pick " .. name .. " failed"), 0)
+    error(res.stderr ~= "" and res.stderr or fallback_err, 0)
   end
-  local items, decode_err = rex.json.decode(res.stdout)
+  return res.stdout
+end
+
+local function ws_pick_items(name)
+  local out = ws_exec({ "ws", "pick", name, "--json" }, "ws pick " .. name .. " failed")
+  local items, decode_err = rex.json.decode(out)
   if items == nil then
     error(decode_err, 0)
   end
@@ -160,13 +192,7 @@ rex.action({
       table.insert(argv, "--client")
       table.insert(argv, ctx.client_id)
     end
-    local res, err = rex.exec(argv)
-    if res == nil then
-      error(err, 0)
-    end
-    if not res.ok then
-      error(res.stderr ~= "" and res.stderr or "ws open failed", 0)
-    end
+    ws_exec(argv, "ws open failed")
   end,
 })
 
