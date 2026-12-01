@@ -16,7 +16,7 @@ in
     services.rex = {
       enable = true;
       tailscale = {
-        enable = true;
+        enable = cfg.rex.tailscale;
         hostname = cfg.host;
       };
     };

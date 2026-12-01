@@ -153,7 +153,10 @@ Keys are bound in `config/rex/init.lua` (Rex) and `config/tmux/tmux.conf`
 (`Alt-Shift-S` opens Rex's own Change Session); tmux ignores popup keys while a
 popup is open. Files opens over Go (`Esc` returns to Go). From a shell,
 `ws pick NAME` opens any popup (`go`, `worktrees`, `sessions`, `agents`,
-`inbox`/`reviews`, `tasks`, `files`); see `ws pick --help` for shared keys.
+`inbox`/`reviews`, `tasks`, `files`), and `ws pick go --json` or
+`ws pick agents --json` prints items for Rex's native command-palette pickers
+(`ws_go` and `ws_agents` in `config/rex/init.lua`, paired with
+`ws open DIR --client ID`); see `ws pick --help` for shared keys.
 
 **Shared navigation:** type to filter (typing a project name on Worktrees floats
 its worktrees to the top), arrows or `Ctrl-J`/`Ctrl-K` to move,

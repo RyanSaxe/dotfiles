@@ -35,9 +35,11 @@ let
         approval_policy = "never";
         default_permissions = ":danger-full-access";
       };
-  # Rex runs on a personal Mac and on a Linux computer that runs its server,
-  # as modules/home/rex.nix sets up.
-  hasRex = (personal && isDarwin) || lib.elem "rex-server" cfg.roles;
+  # Rex runs on Macs with Rex enabled (personal Macs by default) and on Linux
+  # hosts with the rex-server role, as modules/home/rex.nix sets up.
+  rexMac = isDarwin && (if cfg.rex.enable != null then cfg.rex.enable else personal);
+  hasRex = rexMac || lib.elem "rex-server" cfg.roles;
+  superlogicalMcpUrl = "https://www.superlogical.com/rex/community-mcp";
   # Where the agents' commands are, which the switch's own PATH leaves out.
   agentPath =
     if isLinux then
@@ -234,6 +236,28 @@ let
     ' "$keybindings" > "$keybindings.new"
     mv "$keybindings.new" "$keybindings"
   '';
+  # Superlogical Community MCP requires personal Discord OAuth, so only
+  # personal hosts configure it across the five agent harnesses (Codex gets it
+  # through programs.codex.settings below; the other four merge here).
+  superlogicalMcp = pkgs.writeShellScript "superlogical-mcp" ''
+    set -eu
+    jq=${pkgs.jq}/bin/jq
+    url=${lib.escapeShellArg superlogicalMcpUrl}
+    merge() { # FILE FILTER
+      mkdir -p "''${1%/*}"
+      [ -s "$1" ] || echo '{}' > "$1"
+      "$jq" --arg url "$url" "$2" "$1" > "$1.new"
+      mv "$1.new" "$1"
+    }
+    merge "$HOME/.claude.json" \
+      '.mcpServers.superlogical = {type: "http", url: $url}'
+    merge "$HOME/.gemini/config/mcp_config.json" \
+      '.mcpServers.superlogical = {serverUrl: $url, disabled: false}'
+    merge "$HOME/.pi/agent/mcp.json" \
+      '.mcpServers.superlogical = {url: $url}'
+    merge "$HOME/.copilot/mcp-config.json" \
+      '.mcpServers.superlogical = {type: "http", url: $url, tools: ["*"]}'
+  '';
 in
 lib.mkIf (lib.elem "base" cfg.roles) {
   home = {
@@ -314,6 +338,7 @@ lib.mkIf (lib.elem "base" cfg.roles) {
       codexAgents = lib.hm.dag.entryAfter [ "linkGeneration" ] "run ${lib.escapeShellArgs convertAgents}";
       piTheme = lib.hm.dag.entryAfter [ "linkGeneration" ] "run ${piTheme}";
       pairPlugins = lib.hm.dag.entryAfter [ "piTheme" ] "run ${pairPlugins}";
+      superlogicalMcp = lib.hm.dag.entryAfter [ "linkGeneration" ] "run ${superlogicalMcp}";
     };
   };
 
@@ -420,16 +445,21 @@ lib.mkIf (lib.elem "base" cfg.roles) {
           notifications = true;
           notification_condition = "always";
         };
-        mcp_servers.playwright = {
-          command = "npx";
-          args = [
-            "-y"
-            "@playwright/mcp@0.0.83"
-            "--headless"
-            "--isolated"
-            "--output-dir"
-            "${config.xdg.stateHome}/codex/browser-artifacts/playwright"
-          ];
+        mcp_servers = {
+          playwright = {
+            command = "npx";
+            args = [
+              "-y"
+              "@playwright/mcp@0.0.83"
+              "--headless"
+              "--isolated"
+              "--output-dir"
+              "${config.xdg.stateHome}/codex/browser-artifacts/playwright"
+            ];
+          };
+        }
+        // lib.optionalAttrs personal {
+          superlogical.url = superlogicalMcpUrl;
         };
       };
     };

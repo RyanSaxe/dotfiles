@@ -10,7 +10,9 @@
 }:
 let
   cfg = config.dotfiles;
-  personalMac = lib.elem "personal" cfg.roles && pkgs.stdenv.hostPlatform.isDarwin;
+  rexMac =
+    pkgs.stdenv.hostPlatform.isDarwin
+    && (if cfg.rex.enable != null then cfg.rex.enable else lib.elem "personal" cfg.roles);
   domain = "com.superlogical.rex";
   # The terminal colors, from theme/apps/terminal.nix, as Rex keeps them.
   themes = lib.genAttrs [ "dark" "light" ] (
@@ -26,11 +28,11 @@ in
 lib.mkMerge [
   # Rex's server reads its key bindings from this folder, so the Linux
   # computer that runs one gets it too.
-  (lib.mkIf (personalMac || lib.elem "rex-server" cfg.roles) {
+  (lib.mkIf (rexMac || lib.elem "rex-server" cfg.roles) {
     xdg.configFile."rex".source = config.lib.file.mkOutOfStoreSymlink "${cfg.repo}/config/rex";
   })
 
-  (lib.mkIf personalMac {
+  (lib.mkIf rexMac {
     # Rex adds the folder holding its rex command to a terminal's PATH, but
     # nix-darwin's /etc/zshenv sets PATH from scratch in every new shell.
     home.sessionPath = [
@@ -66,7 +68,7 @@ lib.mkMerge [
       "Workspace.terminalCharacterSpacing" = "0";
 
       # Server
-      "rex.server.tailnet-enabled" = true;
+      "rex.server.tailnet-enabled" = cfg.rex.tailscale;
       "rex.client.remoteControl" = true;
       "rex.agents.names-sessions" = false;
       "rex.server.automatic-restart-enabled" = true;

@@ -252,3 +252,50 @@ EOF`
 		t.Errorf("%v need you, want %v", needing, want)
 	}
 }
+
+// On Rex 0.1.0-preview.23 and later, new terminals set REX_BLOCK without
+// REX_SESSION. Current resolves the session from the block, and viewers passes
+// the block ID to -s rather than an empty string.
+func TestRexWorksWithOnlyRexBlockSet(t *testing.T) {
+	bin := t.TempDir()
+	calls := filepath.Join(bin, "calls")
+	script := `#!/bin/sh
+echo "$*" >> ` + calls + `
+case "$2 $3" in
+"session inspect") printf '{"session_id":"session:resolved"}\n' ;;
+"block call") printf '{"owner":"client:owner","desired":[]}\n' ;;
+"do session.select") exit 0 ;;
+esac`
+	if err := os.WriteFile(filepath.Join(bin, "rex"), []byte(script), 0o700); err != nil { //nolint:gosec // test writes executable fake rex shim to temp PATH
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+
+	b := mux.Detect(func(k string) string {
+		if k == "REX_BLOCK" {
+			return "block:abc"
+		}
+		return ""
+	}, "")
+	got, err := b.Current()
+	if err != nil || got != "session:resolved" {
+		t.Fatalf("Current() = %q (%v), want session:resolved", got, err)
+	}
+	if err := b.Show(mux.Place{Session: "session:target", Tab: "window:1"}); err != nil {
+		t.Fatalf("Show(): %v", err)
+	}
+	raw, err := os.ReadFile(calls) //nolint:gosec // reads test log written in t.TempDir
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := string(raw)
+	for _, want := range []string{
+		"--autostart=false session inspect block:abc --json",
+		"--autostart=false block call -s block:abc -b block:abc size",
+		"--autostart=false -C client:owner do session.select session_id=session:target window_id=window:1",
+	} {
+		if !strings.Contains(log, want) {
+			t.Errorf("rex calls missing %q:\n%s", want, log)
+		}
+	}
+}

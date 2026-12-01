@@ -33,7 +33,9 @@ if [ -n "$TMUX" ] && tmux list-sessions >/dev/null 2>&1; then
 fi
 
 # ws picks tmux whenever TMUX is set, so a stopped server's TMUX goes.
-if [ -n "$REX_SESSION" ] && rex --autostart=false session inspect "$REX_SESSION" >/dev/null 2>&1; then
+# Rex 0.1.0-preview.23+ sets REX_BLOCK without REX_SESSION; fall back cleanly.
+rex_target="${REX_SESSION:-$REX_BLOCK}"
+if [ -n "$rex_target" ] && rex --autostart=false session inspect "$rex_target" >/dev/null 2>&1; then
   exec env -u TMUX ws tab "$dir" -- "$@"
 fi
 

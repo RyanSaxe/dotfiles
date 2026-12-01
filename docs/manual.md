@@ -26,4 +26,18 @@ Sign each agent into its account:
 | Antigravity CLI | `/login` in `agy`     | `personal` |
 
 Restart any `pi` session running during the first `home-switch` so it loads
-`pair`'s extension.
+`pair`'s extension. On `personal` hosts, `home-switch` also registers the
+`superlogical` Community MCP across all five agents; run each agent's one-time
+Discord OAuth sign-in (such as `codex mcp login superlogical` and
+`pi mcp login superlogical`) when you first use it.
+
+## Rex on iOS
+
+Rex for iOS imports Ghostty-formatted themes from `theme/apps/terminal.nix`:
+
+1. Print `~/.config/theme/dark/ghostty-theme` (Catppuccin Mocha) and
+   `~/.config/theme/light/ghostty-theme` (Catppuccin Latte) on your Mac.
+2. In Rex for iOS, open **Settings > Themes > Custom Themes** and import both
+   palettes, then assign them as your Dark and Light themes.
+3. Under **Settings > Interface**, set **Color Scheme** to **Auto** and turn on
+   **Tint with Theme** and **Match Program Backgrounds**.
