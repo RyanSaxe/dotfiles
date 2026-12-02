@@ -70,7 +70,7 @@ repos:
       - id: ty
         name: ty
         # theme/desktop.py imports numpy and pillow from the Nix Python env.
-        entry: uvx --with numpy --with pillow ty@0.0.105 check
+        entry: uvx --with numpy --with pillow ty@1.0.0 check
         language: system
         types: [python]
         pass_filenames: false

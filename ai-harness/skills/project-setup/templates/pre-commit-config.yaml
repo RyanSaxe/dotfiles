@@ -54,7 +54,7 @@ repos:
 
   # Python: ty checks the whole project, with the dependencies in uv.lock.
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v0.0.105
+    rev: v1.0.0
     hooks:
       - id: ty
 

@@ -322,7 +322,7 @@ def test_audit_skips_templates_subdirectory_projects(tmp_path: Path) -> None:
 def test_audit_accepts_standalone_ruff_toml_and_pinned_ty_hook(tmp_path: Path) -> None:
     (tmp_path / "script.py").write_text("def greet(name: str) -> str:\n    return name\n", encoding="utf-8")
     (tmp_path / ".pre-commit-config.yaml").write_text(
-        "max-file-lines\nuvx ty@0.0.105 check\n",
+        "max-file-lines\nuvx ty@1.0.0 check\n",
         encoding="utf-8",
     )
     ruff_toml = tmp_path / "ruff.toml"
