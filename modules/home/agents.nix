@@ -62,6 +62,7 @@ let
     wiki = link "ai-harness/skills/wiki";
     project-setup = link "ai-harness/skills/project-setup";
     repo-docs = link "ai-harness/skills/repo-docs";
+    verify-pr = link "ai-harness/skills/verify-pr";
   };
   skillLinks =
     dir: lib.mapAttrs' (name: source: lib.nameValuePair "${dir}/${name}" { inherit source; }) skills;
