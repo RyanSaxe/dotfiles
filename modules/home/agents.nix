@@ -407,6 +407,7 @@ lib.mkIf (lib.elem "base" cfg.roles) {
       settings = codexAccess // {
         model = "gpt-6.1-sol";
         model_reasoning_effort = "medium";
+        model_reasoning_summary = "detailed";
         # gpt-6.1-sol's largest window, compacted at 80% of it.
         model_context_window = 872000;
         model_auto_compact_token_limit = 697600;
