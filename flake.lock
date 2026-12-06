@@ -76,11 +76,11 @@
     "pair": {
       "flake": false,
       "locked": {
-        "lastModified": 1795574744,
-        "narHash": "sha256-wwAW9hAlcr0Gzcl1kyXbYCe5/FnlPoPo96JwBtXWOOg=",
+        "lastModified": 1796553878,
+        "narHash": "sha256-5a6uZcp33tw0qDEXKvtqr7RpUt04PRRDltDBK1KTPio=",
         "owner": "RyanSaxe",
         "repo": "pair",
-        "rev": "81eacb689bd601317fc62388380bea10e0c4a047",
+        "rev": "95a1936abd45ef1bb7b42b65e3915b18bd7f9829",
         "type": "github"
       },
       "original": {
