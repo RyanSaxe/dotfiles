@@ -9,6 +9,7 @@ here applies at their next session.
 | [`wiki`](wiki/SKILL.md)                   | Decide what agents learn is worth a page, and write it.                          |
 | [`project-setup`](project-setup/SKILL.md) | Set up a repository's tools, checks and docs, or bring one in line.              |
 | [`repo-docs`](repo-docs/SKILL.md)         | Write, organize and diagram repository READMEs and `docs/` trees.                |
+| [`verify-pr`](verify-pr/SKILL.md)         | Verify a draft pull request through unbiased usage, triage and constrained review. |
 
 Most other skills come from a private catalog, which installs them into
 `~/.agents/skills`. Each home switch runs pair's

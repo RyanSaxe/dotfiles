@@ -12,9 +12,10 @@ changing, then instructions you loaded for the task at hand, and this file last.
   approach.
 - Check each fact your work depends on at its source before you rely on it.
 - Ask about any choice that could change correctness, scope, behavior or risk.
-- During a long task, don't stop to ask. Decide, note what you assumed, and keep
-  going. Stop only when going on could do harm that's hard to undo, or when the
-  work can't continue.
+- During a long task, don't block waiting for an answer. Decide, or send the
+  question over a non-blocking channel when one is available, note what you
+  assumed, and keep going. Stop only when going on could do harm that's hard to
+  undo, or when the work can't continue.
 - When the work adds or changes an interface that people or other components
   use, agree on it with the user before building it. The tests and docs then
   describe that interface.
@@ -28,6 +29,9 @@ language. These rules apply to every change:
 - Keep a change to what the task needs. Leave unrelated code, formatting and
   structure as they are, and don't add abstractions, options or error handling
   for cases that can't happen.
+- Fix root causes cleanly rather than papering over symptoms with call-site
+  workarounds. When a proper fix needs a broader structural change than the
+  current task warrants, ask instead of shipping a hack.
 - Match the style of the code around it. Make the code explain itself, and write
   a comment only to say why.
 - Fail clearly when an input, dependency or setting is missing. Don't add a
@@ -36,7 +40,7 @@ language. These rules apply to every change:
   something has states, one component owns them and their valid transitions,
   consistent with the domain model.
 
-## Testing and checking
+## Testing, CI and verification
 
 Before writing or changing tests, read
 `$DOTFILES/ai-harness/references/testing.md`. Before checking that work is done,
@@ -46,28 +50,38 @@ read `$DOTFILES/ai-harness/references/verification.md`.
   you wrote only to drive a tricky piece of code before the work is done.
 - Run the project's own checks, the ones its commit hook and CI run, and fix
   what your change breaks. Never silence a check to make it pass.
-- Then use the change the way a person would, in the real program. Passing tests
-  don't show that a feature works.
-
-Debug on the smallest run that still shows the problem. When something takes
-minutes or more to run, like a data pipeline or an end-to-end test, give it a
-small mode that runs the same code on a sample of the input, chosen by a flag or
-a config. Use it to reproduce a failure and try a fix in seconds, and keep it
-working as the code changes.
+- Keep CI fast. Design slow checks so they run only on the paths that need them,
+  and avoid modifying files that trigger slow CI jobs unless a change genuinely
+  requires it.
+- Exercise the change the way its real user would, in the real program (or
+  across multiple agent CLIs when the user is an agent). Passing tests don't
+  show that a feature works.
+- Debug on the smallest run that still shows the problem. When something takes
+  minutes or more to run, like a data pipeline or an end-to-end test, give it a
+  small mode that runs the same code on a sample of the input, chosen by a flag
+  or a config. Use it to reproduce a failure and try a fix in seconds, and keep
+  it working as the code changes.
 
 ## From task to pull request
 
 ```text
-task ─▶ build ─▶ clean up ─▶ pull request ─▶ checks pass ─▶ hand back
-          ▲          │              │
-          └── fix ◀──┴──────────────┘
+task ─▶ build ─▶ draft PR (CI green) ─▶ verify-pr ─▶ review artifact ─▶ ready
+                   ▲                        │
+                   └────── fix & gate ◀─────┘
 ```
 
-Build the change in small slices, and check each one through the interface
-people use. Then try the finished work as its users would, fix what that finds,
-and shape it into commits a reviewer can follow. Raise the pull request, as a
-draft or ready, and follow its checks until they pass, going back to fix
-whatever fails.
+Build the change in small slices, and confirm each slice works through the
+interface people use. Open a draft pull request once the change is together and
+get CI green before deeper verification.
+
+Verify the draft pull request with the `verify-pr` skill instead of running
+open-ended agent code review against the diff. Use unbiased usage exploration to
+find bugs and UX/DX friction, fix confirmed in-scope defects at their root
+cause, keep unrelated pre-existing fixes out of the branch (splitting small
+clear ones into separate upstream draft PRs when sensible), pass deterministic
+checks and a constrained subtractive diff review on every round, and finish with
+a local review artifact that calls out high-risk changes, deviations from prior
+alignment and any open questions.
 
 Work in a separate worktree when the change runs alongside other work in the
 same repository, or when the user asks for one, and make it with `ws`, as the
