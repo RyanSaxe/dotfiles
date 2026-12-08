@@ -420,6 +420,7 @@ lib.mkIf (lib.elem "base" cfg.roles) {
           fast_mode = false;
           # Codex keeps notes from its sessions, as Claude does.
           memories = true;
+          prevent_idle_sleep = true;
         };
         # How many subagents can run at once in one session.
         agents.max_concurrent_threads_per_session = 30;
