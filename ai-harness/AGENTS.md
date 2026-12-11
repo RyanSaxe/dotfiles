@@ -123,8 +123,20 @@ ones.
 - Before you work in an area, read `$VAULT_DIR/wiki/index.md` for pages on it.
   When something surprises you, search the wiki first with
   `rg -i 'WORDS' "$VAULT_DIR/wiki"`. A page may already explain it.
-- When you learn something worth knowing again, write it there, as the wiki
-  skill describes.
+- When you learn something worth knowing again, write it in `$VAULT_DIR/wiki`,
+  following the `wiki` skill.
+- `$VAULT_DIR/notes/` (and on a computer with a private space,
+  `$VAULT_DIR/private/notes/`) hold the user's own notes. Read them when they
+  help, and never change them.
+- On a computer with `$VAULT_DIR/private/wiki/` (its own git repository, never
+  pushed), put a page in the shared wiki only when every fact comes from a
+  public source you cite, and put everything else in the private wiki. Never
+  link from the shared wiki into the private one.
+- In `$VAULT_DIR`, format each changed page with
+  `uvx rumdl@0.3.2 fmt --config .rumdl.toml <page>` before committing (the
+  commit hook runs `bin/check.py` to enforce formatting, unique page names, and
+  valid links). Commit and push only the shared wiki paths you changed; commit
+  private wiki pages inside `$VAULT_DIR/private/wiki/` without pushing.
 - Your harness's own memory tool is for how to work with the user, and it stays
   with one agent on one computer. The wiki is for what's true about the world,
   and the user and every agent read it.
