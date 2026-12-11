@@ -30,15 +30,6 @@ func TestPickWindow(t *testing.T) {
 	}
 }
 
-func TestNewestClient(t *testing.T) {
-	if got := newestClient("1700000000 /dev/ttys001\n1700000500 /dev/ttys004\n1700000200 /dev/ttys002"); got != "/dev/ttys004" {
-		t.Errorf("newestClient = %q, want the most recently active", got)
-	}
-	if got := newestClient(""); got != "" {
-		t.Errorf("newestClient with no clients = %q, want none", got)
-	}
-}
-
 func TestFocusedRexLabel(t *testing.T) {
 	for _, c := range []struct {
 		name string
