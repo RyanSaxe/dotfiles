@@ -1,16 +1,12 @@
--- Rex configuration: Rex's own default keys, the tmux keys from
--- tmux/tmux.conf bound to the Rex actions that do the same thing, and popups
--- plus native command-palette actions for `ws`. Font and padding are app
--- settings, not Lua.
+-- Rex configuration: Rex's default keys, terminal navigation and split keys,
+-- and popups plus native command-palette actions for `ws`. Font and padding
+-- are app settings, not Lua.
 --
 -- Rex's Dark Mode and Light Mode themes come from theme/apps/terminal.nix,
 -- written to Rex's preferences by modules/home/rex.nix.
 --
 -- The app handles no keys while an action that a key started is running, so
 -- every action here returns at once and waits on nothing it starts.
---
--- These tmux keys stay unbound on purpose: Alt-Q, Alt-Comma, Alt-Period,
--- Alt-Shift-R, Alt-Shift-T, and prefix r, comma and $.
 
 local SHELL = "com.superlogical.terminal.shell"
 local TERMINAL = "com.superlogical.terminal"
@@ -38,8 +34,8 @@ local function open_float(label, command, cwd)
   end
 end
 
--- The programs that use Ctrl-H/J/K/L and Ctrl-B/F/U/D themselves, from the
--- is_vim test in tmux.conf. fzf is one so those keys move its selection.
+-- The programs that use Ctrl-H/J/K/L and Ctrl-B/F/U/D themselves.
+-- fzf is included so those keys move its selection.
 local EDITORS = { nvim = true, vim = true, vi = true, view = true, vimdiff = true, fzf = true }
 
 -- The floating layer that holds the block and the block's label, or nil when
@@ -74,9 +70,9 @@ rex.action({
   end,
 })
 
--- Those keys go to an editor in any pane, and to any program in a float, as
--- they did in a tmux popup. A float's program can sit behind a shell, so its
--- name isn't a reliable test there.
+-- Those keys go to an editor in any pane, and to any program in a float.
+-- A float's program can sit behind a shell, so its name isn't a reliable test
+-- there.
 local function program_takes_keys(block_id)
   local process = rex.block.call(TERMINAL, "process", { block_id = block_id })
   local foreground = process and process.foreground
@@ -277,8 +273,8 @@ rex.action({
 
 -- Ctrl-H/J/K/L cross Neovim windows and Rex panes as one grid. A function
 -- that returns false passes the key on to Neovim, which runs `rex focus` at
--- its edge (rex/nvim.lua). A key function can't queue app actions, so it
--- moves focus on the server, as `rex focus` does.
+-- its edge (nvim/lua/config/keymaps.lua). A key function can't queue app
+-- actions, so it moves focus on the server, as `rex focus` does.
 for key, direction in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
   rex.bind("ctrl+" .. key, function(ctx)
     if program_takes_keys(ctx.block_id) then

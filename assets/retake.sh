@@ -10,7 +10,7 @@
 #                             screen for about a minute, so don't type
 #                             meanwhile.
 #   assets/retake.sh --check  print each popup's and each Neovim pane's text
-#                             from a scratch tmux server instead. Nothing on
+#                             from a scratch Rex session instead. Nothing on
 #                             the screen changes.
 #
 # Run it by hand on a Mac: it needs Rex's window, your fonts, your theme and
@@ -238,27 +238,31 @@ tile = tile_at(latitude=47.6, longitude=-122.3, zoom=12)
 EOF
 }
 
-# check prints each popup as a 200 by 50 terminal draws it, from a scratch
-# tmux server, then the two files as your Neovim opens them. tmux draws no
-# pictures, so the note's diagram and formula print as their source.
+# check prints each popup from a scratch Rex session, then the two files as
+# your Neovim opens them.
 check() {
-  local server="retake-$$" name file
+  local name file made sid bid
   for name in go inbox tasks; do
-    in_demo tmux -L "$server" -f /dev/null new-session -d -x 200 -y 50 -c "$demo/code/atlas" "ws pick $name"
+    made=$(in_demo rex new "retake-$$-$name" -c "$demo/code/atlas" --json -- ws pick "$name")
+    sid=$(jq -r .session_id <<<"$made")
+    bid=$(jq -r '.initial_windows[0].block_ids[0]' <<<"$made")
     sleep 3
     echo "== ws pick $name"
-    tmux -L "$server" capture-pane -p | sed -e 's/[[:space:]]*$//' -e '/^$/d'
-    tmux -L "$server" kill-server
+    rex capture -s "$sid" -b "$bid" --trim | sed -e 's/[[:space:]]*$//' -e '/^$/d'
+    rex kill "$sid" >/dev/null 2>&1 || true
   done
   for file in code/atlas/src/atlas.py notebook/notes/projects/atlas/tiles.md; do
-    tmux -L "$server" -f /dev/null new-session -d -x 100 -y 40 -c "$demo" "nvim $file"
+    made=$(in_demo rex new "retake-$$-nvim" -c "$demo" --json -- nvim "$file")
+    sid=$(jq -r .session_id <<<"$made")
+    bid=$(jq -r '.initial_windows[0].block_ids[0]' <<<"$made")
     sleep 5
     echo "== nvim $file"
-    tmux -L "$server" capture-pane -p | sed -e 's/[[:space:]]*$//' -e '/^$/d'
+    rex capture -s "$sid" -b "$bid" --trim | sed -e 's/[[:space:]]*$//' -e '/^$/d'
     # Neovim quits on its own, so it stops the programs it started.
-    tmux -L "$server" send-keys Escape ':qa!' Enter
+    rex send-key -s "$sid" -b "$bid" escape >/dev/null 2>&1 || true
+    rex send -s "$sid" -b "$bid" $':qa!\r' >/dev/null 2>&1 || true
     sleep 1
-    tmux -L "$server" kill-server 2>/dev/null || true
+    rex kill "$sid" >/dev/null 2>&1 || true
   done
 }
 
@@ -391,7 +395,7 @@ restore() {
   rm -rf "$scratch"
 }
 
-for tool in jq git nix tmux; do
+for tool in jq git nix rex; do
   command -v "$tool" >/dev/null || stop "$tool isn't installed"
 done
 ws=$(nix build "$repo#ws" --no-link --print-out-paths)

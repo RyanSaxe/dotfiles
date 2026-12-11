@@ -9,13 +9,13 @@ How a change takes effect depends on the file:
 
 - **No command:** most files under `config/` and `ai-harness/` are links into
   this checkout, so a program picks up an edit when it next starts or reloads.
-  Reload Rex with `rex config reload` and tmux with `prefix r`.
+  Reload Rex with `rex config reload`.
 - **`home-switch`:** files in `modules/home/`, `theme/`, `pkgs/` and `secrets/`,
-  including new tools. The build also reads four linked files, so they need it
-  too: `config/aerospace/aerospace.toml`, `config/zsh/starship.toml`, the
-  shaders in `config/ghostty/shaders`, and `ai-harness/AGENTS.md`, which the
-  build writes into Codex's settings. `home-switch` needs no password, so run it
-  yourself and check the result in the program.
+  including new tools. The build also reads three linked files, so they need it
+  too: `config/aerospace/aerospace.toml`, `config/zsh/starship.toml`, and
+  `ai-harness/AGENTS.md`, which the build writes into Codex's settings.
+  `home-switch` needs no password, so run it yourself and check the result in
+  the program.
 - **`mac-switch`:** `modules/darwin/` (macOS settings, the Homebrew casks and
   `/etc/codex`), `modules/codex-managed.nix`, and
   `ai-harness/codex/requirements.toml`, which `mac-switch` copies into

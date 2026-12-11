@@ -58,7 +58,6 @@ func TestAgentLevel(t *testing.T) {
 	unseen := mux.Pane{ID: "unseen", Status: mux.Done, NeedsYou: true}
 	blocked := mux.Pane{ID: "blocked", Status: mux.Blocked, NeedsYou: true}
 	failed := mux.Pane{ID: "failed", Status: mux.Error, NeedsYou: true}
-	bell := mux.Pane{ID: "bell", Status: mux.Idle, NeedsYou: true}
 	for _, c := range []struct {
 		name  string
 		panes []mux.Pane
@@ -68,7 +67,6 @@ func TestAgentLevel(t *testing.T) {
 		{"a finished agent you haven't looked at", append(slices.Clone(quiet), unseen), "done"},
 		{"a blocked agent outranks a finished one", append(slices.Clone(quiet), unseen, blocked), "waiting"},
 		{"a failed agent outranks a blocked one", append(slices.Clone(quiet), unseen, blocked, failed), "failed"},
-		{"a tmux bell counts as blocked", []mux.Pane{bell}, "waiting"},
 	} {
 		if got := agentLevel(mux.Snapshot{Panes: c.panes}); got != c.want {
 			t.Errorf("%s: the level is %q, want %q", c.name, got, c.want)
@@ -134,12 +132,6 @@ func TestNextAgent(t *testing.T) {
 		{Label: "c", ID: "done-1", Status: mux.Done, NeedsYou: true, Updated: at(1)},
 		{Label: "d", ID: "done-2", Status: mux.Done, NeedsYou: true, Updated: at(2)},
 	}
-	// tmux reports an agent whose window printed in the last few seconds as
-	// working.
-	bells := []mux.Pane{
-		{Label: "api", ID: "rang-last", Status: mux.Working, NeedsYou: true, Updated: at(9)},
-		{Label: "web", ID: "rang-first", Status: mux.Idle, NeedsYou: true, Updated: at(1)},
-	}
 
 	cases := []struct {
 		name  string
@@ -161,7 +153,6 @@ func TestNextAgent(t *testing.T) {
 		{"a jump from a done agent goes back to the most urgent level", waiting, "unseen", "failed"},
 		{"a jump from a working last agent goes to an older blocked agent instead of done", answeredLast, "answered", "blocked"},
 		{"a jump goes on from the agent you're looking at", lookingAtY, "y", "z"},
-		{"tmux bells go by how long they have needed you", bells, "", "rang-first"},
 	}
 	for _, c := range cases {
 		got, ok := nextAgent(mux.Snapshot{Panes: c.panes}, c.last)

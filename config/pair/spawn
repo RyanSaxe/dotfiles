@@ -1,11 +1,9 @@
 #!/bin/bash
 # pair runs `spawn DIR COMMAND ARG…`, with no shell, to open an agent CLI in
-# a new terminal in DIR. Inside tmux or Rex, `ws tab` opens it in a new tab
-# of DIR's place, the tab or session ws opened DIR in, and opens that place
-# first when DIR has none. Outside both, it opens a new Terminal window.
-# tmux comes first, as in ws, because a tmux inside a Rex tab is what the
-# caller sees. A tmux server that has stopped, or a Rex session that has
-# closed, passes to the next choice.
+# a new terminal in DIR. Inside Rex, `ws tab` opens it in a new tab of DIR's
+# place, the tab or session ws opened DIR in, and opens that place first when
+# DIR has none. Outside Rex, it opens a new Terminal window. A Rex session
+# that has closed passes to the next choice.
 set -e
 
 if [ "$#" -lt 2 ]; then
@@ -28,15 +26,10 @@ for name in PATH XDG_CONFIG_HOME XDG_STATE_HOME PAIR_HUB_HOST PAIR_HUB_PORT; do
 done
 set -- env "${pass[@]}" "$@"
 
-if [ -n "$TMUX" ] && tmux list-sessions >/dev/null 2>&1; then
-  exec ws tab "$dir" -- "$@"
-fi
-
-# ws picks tmux whenever TMUX is set, so a stopped server's TMUX goes.
 # Rex 0.1.0-preview.23+ sets REX_BLOCK without REX_SESSION; fall back cleanly.
 rex_target="${REX_SESSION:-$REX_BLOCK}"
 if [ -n "$rex_target" ] && rex --autostart=false session inspect "$rex_target" >/dev/null 2>&1; then
-  exec env -u TMUX ws tab "$dir" -- "$@"
+  exec ws tab "$dir" -- "$@"
 fi
 
 # Terminal opens a .command file in a new window and runs it. The file

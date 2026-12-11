@@ -1,9 +1,7 @@
-// Package mux drives the terminal multiplexer that holds sessions, Rex or
-// tmux. A folder's terminals are in its place, a session or a tab labeled
-// after the folder, so a program finds them again without keeping state of
-// its own. In tmux, an agent is a pane where an agent CLI runs, found in the
-// process table on each Snapshot. In Rex, it is a pane whose program reports
-// a status.
+// Package mux drives Rex, the terminal multiplexer that holds sessions. A
+// folder's terminals are in its place, a session or a tab labeled after the
+// folder, so a program finds them again without keeping state of its own. An
+// agent is a pane whose program reports a status.
 package mux
 
 import (
@@ -19,8 +17,8 @@ import (
 
 type Session struct{ ID, Label string }
 
-// A Snapshot is every session and pane, read in one call: one `rex do`
-// script in Rex (about 50 ms), one `tmux list-panes -a` in tmux (about 11 ms).
+// A Snapshot is every session and pane, read in one `rex do` script call
+// (about 50 ms).
 type Snapshot struct {
 	Sessions []Session
 	Panes    []Pane
@@ -171,15 +169,11 @@ type Backend interface {
 	Follow(changed func())
 }
 
-// Detect is Rex inside Rex and tmux otherwise. Outside both, tmux sessions
-// still show up in lists, but callers create none, since no terminal would
-// show it. client is the Rex app to switch, when the caller knows it.
+// Detect returns the Rex backend for the current environment. Outside Rex,
+// Inside reports false, so lists still read sessions while callers create none.
+// client is the Rex app to switch, when the caller knows it.
 func Detect(getenv func(string) string, client string) Backend {
-	inTmux := getenv("TMUX") != ""
-	if getenv("REX_BLOCK") != "" && !inTmux {
-		return Rex{Client: client, session: getenv("REX_SESSION"), block: getenv("REX_BLOCK"), term: getenv("TERM_PROGRAM")}
-	}
-	return Tmux{inside: inTmux, term: getenv("TERM_PROGRAM")}
+	return Rex{Client: client, session: getenv("REX_SESSION"), block: getenv("REX_BLOCK"), term: getenv("TERM_PROGRAM")}
 }
 
 // Find is the place labeled label, and false when there is none.
@@ -191,9 +185,8 @@ func Find(b Backend, label string) (Place, bool, error) {
 
 // Label names a folder's place: PARENT/FOLDER, or just FOLDER when the
 // folder is home, directly under home, or at the filesystem root. Worktrees
-// under ~/worktrees/PROJECT/NAME get PROJECT/NAME by the same rule. tmux
-// turns dots and colons into underscores, so Label does too and a place has
-// one label in either.
+// under ~/worktrees/PROJECT/NAME get PROJECT/NAME by the same rule. Dots and
+// colons turn into underscores so session labels stay simple and stable.
 func Label(dir, home string) string {
 	dir = filepath.Clean(dir)
 	label := filepath.Base(dir)
@@ -233,7 +226,7 @@ func ParseStatus(s string) (Status, bool) {
 }
 
 func run(name string, args ...string) (string, error) {
-	return output(exec.Command(name, args...)) //nolint:gosec // callers pass fixed mux binary names ("rex" or "tmux")
+	return output(exec.Command(name, args...)) //nolint:gosec // callers pass fixed mux binary name ("rex")
 }
 
 // output runs cmd and returns its trimmed output. A failure reads as what

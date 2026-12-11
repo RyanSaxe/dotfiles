@@ -33,10 +33,10 @@ Discord OAuth sign-in (such as `codex mcp login superlogical` and
 
 ## Rex on iOS
 
-Rex for iOS imports Ghostty-formatted themes from `theme/apps/terminal.nix`:
+Rex for iOS imports custom palettes from `theme/apps/terminal.nix`:
 
-1. Print `~/.config/theme/dark/ghostty-theme` (Catppuccin Mocha) and
-   `~/.config/theme/light/ghostty-theme` (Catppuccin Latte) on your Mac.
+1. Print `~/.config/theme/dark/rex-ios-theme` (Catppuccin Mocha) and
+   `~/.config/theme/light/rex-ios-theme` (Catppuccin Latte) on your Mac.
 2. In Rex for iOS, open **Settings > Themes > Custom Themes** and import both
    palettes, then assign them as your Dark and Light themes.
 3. Under **Settings > Interface**, set **Color Scheme** to **Auto** and turn on

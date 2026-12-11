@@ -90,8 +90,8 @@ func setupProjectTestEnv(t *testing.T) projectTestEnv {
 	calls := filepath.Join(t.TempDir(), "calls")
 	onPath(t, "gh", `echo "$*" >> `+calls+`
 mkdir -p "$4/.git" && printf '[remote "origin"]\n\turl = https://github.com/%s\n' "$3" > "$4/.git/config"`)
-	// A tmux server with sessions for Projects/busy and Games/fresh.
-	onPath(t, "tmux", `[ "$2" = list-panes ] && printf 'Projects/busy\t11\t%%1\t\tzsh\t/elsewhere\t0\t0\t@1\t\tbusy\nGames/fresh\t11\t%%2\t\tzsh\t/elsewhere\t0\t0\t@2\t\tfresh\n'`)
+	// A Rex server with sessions for Projects/busy and Games/fresh.
+	onPath(t, "rex", `case "$*" in *"do -"*) cat >/dev/null; printf '{"sessions":[{"id":"s:busy","label":"Projects/busy"},{"id":"s:fresh","label":"Games/fresh"}],"panes":[{"session":"s:busy","label":"Projects/busy","id":"b1","tab":"w1","focused":true,"landing":true,"visible":true,"program":"zsh","folder":"/elsewhere"},{"session":"s:fresh","label":"Games/fresh","id":"b2","tab":"w2","focused":true,"landing":true,"visible":true,"program":"zsh","folder":"/elsewhere"}]}\n';; esac`)
 	return projectTestEnv{calls: calls}
 }
 

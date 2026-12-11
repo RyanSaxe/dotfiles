@@ -1,13 +1,12 @@
 #!/usr/bin/env zsh
 # The "A" agent-attention letter: a pseudo-workspace indicator sitting
-# after the real workspace letters, lit while an agent in Rex or tmux needs
+# after the real workspace letters, lit while an agent in Rex needs
 # you. cmd-alt-a cycles within the most urgent level that needs you (failed,
 # then blocked, then done), oldest first.
 #
 # `ws attention --watch` publishes the level:
 # - failed:  an agent failed since you last looked at it
-# - waiting: a blocked agent needs you, or a tmux agent rang its bell, which
-#   doesn't say why
+# - waiting: a blocked agent needs you
 # - done:    only agents that finished since you last looked at them need you
 # - none:    dim, like an unfocused workspace, and still a keybind reminder
 

@@ -35,10 +35,10 @@ let
         approval_policy = "never";
         default_permissions = ":danger-full-access";
       };
-  # Rex runs on Macs with Rex enabled (personal Macs by default) and on Linux
-  # hosts with the rex-server role, as modules/home/rex.nix sets up.
-  rexMac = isDarwin && (if cfg.rex.enable != null then cfg.rex.enable else personal);
-  hasRex = rexMac || lib.elem "rex-server" cfg.roles;
+  # Rex runs on Macs with the gui role (unless turned off) and on base Linux
+  # hosts, as modules/home/rex.nix and modules/home/rex-server.nix set up.
+  rexMac = isDarwin && (if cfg.rex.enable != null then cfg.rex.enable else lib.elem "gui" cfg.roles);
+  hasRex = rexMac || (isLinux && (lib.elem "base" cfg.roles || lib.elem "rex-server" cfg.roles));
   superlogicalMcpUrl = "https://www.superlogical.com/rex/community-mcp";
   # Where the agents' commands are, which the switch's own PATH leaves out.
   agentPath =
@@ -222,7 +222,7 @@ let
     ' "$hooks" > "$hooks.new"
     mv "$hooks.new" "$hooks"
   '';
-  # Rex and tmux take ctrl+k to move between panes and alt+s for the ws
+  # Rex takes ctrl+k to move between panes and alt+s for the ws
   # sessions picker, so those two Antigravity actions move to free keys.
   # Antigravity writes its other defaults into the file itself.
   agyKeybindings = pkgs.writeShellScript "agy-keybindings" ''
@@ -356,7 +356,7 @@ lib.mkIf (lib.elem "base" cfg.roles) {
       ) (import ../codex-managed.nix cfg.repo)
     ))
     # pair's Start agent and `pair spawn` run this script to open a new
-    # agent in Rex, tmux or Terminal.
+    # agent in Rex or Terminal.
     (lib.mkIf (lib.elem "gui" cfg.roles && isDarwin) {
       "pair/spawn".source = link "config/pair/spawn";
     })
@@ -376,9 +376,6 @@ lib.mkIf (lib.elem "base" cfg.roles) {
         alwaysThinkingEnabled = true;
         editorMode = "vim";
         theme = "custom:dotfiles";
-        # The bell marks the agent's tmux window when a turn ends or a prompt
-        # waits, which is how ws learns in tmux that an agent needs you.
-        preferredNotifChannel = "terminal_bell";
         statusLine = {
           type = "command";
           command = "$HOME/.claude/statusline.js";
@@ -438,15 +435,6 @@ lib.mkIf (lib.elem "base" cfg.roles) {
             "task-progress"
           ];
           status_line_use_colors = true;
-        }
-        # Without Rex, Codex rings the bell for every notification, which
-        # covers a finished turn, an approval and a question, whether or not
-        # its pane has focus. tmux marks the bell on a window you aren't
-        # viewing, and ws reads that as the agent needing you.
-        // lib.optionalAttrs (!hasRex) {
-          notification_method = "bel";
-          notifications = true;
-          notification_condition = "always";
         };
         mcp_servers = {
           playwright = {

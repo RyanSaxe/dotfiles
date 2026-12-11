@@ -38,17 +38,14 @@ def run_theme(tmp_path: Path, sender: str) -> list[str]:
     calls = tmp_path / "sketchybar-calls"
     stubs = tmp_path / "bin"
     stubs.mkdir()
-    # sketchybar records its calls. tmux and pkill do nothing, so a run that
-    # goes past the check can't reach a real tmux server or Ghostty.
-    for name, body in (("sketchybar", f'echo "$*" >> {calls}'), ("tmux", "exit 1"), ("pkill", "exit 0")):
-        stub = stubs / name
-        stub.write_text(f"#!/bin/sh\n{body}\n")
-        stub.chmod(0o755)
+    # sketchybar records its calls.
+    stub = stubs / "sketchybar"
+    stub.write_text(f'#!/bin/sh\necho "$*" >> {calls}\n')
+    stub.chmod(0o755)
     env = {
         "PATH": f"{stubs}:{os.environ['PATH']}",
         "HOME": str(home),
-        "SKETCHYBAR": str(stubs / "sketchybar"),
-        "TMUX_TMPDIR": str(tmp_path / "tmux"),
+        "SKETCHYBAR": str(stub),
         "SENDER": sender,
     }
     subprocess.run(["zsh", str(SCRIPT)], env=env, check=True, timeout=30)

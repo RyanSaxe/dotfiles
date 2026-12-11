@@ -302,7 +302,7 @@ func (Rex) Capture(p Pane) (string, error) {
 	return rex("capture", "-s", p.Session, "-b", p.ID, "--format", "vt", "--trim")
 }
 
-func (Rex) Inside() bool { return true }
+func (r Rex) Inside() bool { return r.block != "" }
 
 func (r Rex) Current() (string, error) {
 	if r.session != "" {
@@ -325,7 +325,7 @@ func (r Rex) Images() kitty.Terminal { return kitty.Terminal{Draws: draws(r.term
 // draws says whether a terminal program draws Kitty images.
 func draws(term string) bool {
 	switch term {
-	case "ghostty", "kitty", "rex":
+	case "kitty", "rex":
 		return true
 	}
 	return false

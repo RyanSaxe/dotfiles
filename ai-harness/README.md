@@ -86,10 +86,9 @@ them into `~/.claude/settings.json`, `~/.codex/config.toml` and
 there itself. Deleting a setting from the module leaves it in the file, so
 delete it there by hand too.
 
-Rex and tmux take ctrl+k and alt+s before Antigravity CLI sees them, so each
-home switch also merges two key bindings into
-`~/.gemini/antigravity-cli/keybindings.json`: alt+k approves a waiting subagent,
-and alt+b opens the swarm board.
+Rex takes ctrl+k and alt+s before Antigravity CLI sees them, so each home switch
+also merges two key bindings into `~/.gemini/antigravity-cli/keybindings.json`:
+alt+k approves a waiting subagent, and alt+b opens the swarm board.
 
 ## Phone notifications
 
@@ -115,25 +114,7 @@ echo '{"hook_event_name": "Stop", "last_assistant_message": "test"}' |
 
 ## Agents that need you
 
-In tmux, `ws` learns that an agent needs you from its window's bell, as
-[docs/ws.md](../docs/ws.md#agents-that-need-you) describes, so the agents ring
-it. Each home switch sets Claude Code's `preferredNotifChannel` to
-`terminal_bell`. On computers without Rex, it also sets Codex's
-`tui.notification_method` to `bel`, `tui.notifications` to `true` and
-`tui.notification_condition` to `always`, and Antigravity CLI's `notifications`
-to `true`, so they ring whether or not their pane has focus. Rex computers keep
-Codex's and Antigravity's own notifications (and Rex reads Antigravity's OSC
-7501 status directly).
-
-When each agent rang, in a tmux session no client showed, with Claude Code
-2.1.327 and Codex 0.169:
-
-| Agent       | Finished turn                | Permission prompt or approval  | Question                       |
-| ----------- | ---------------------------- | ------------------------------ | ------------------------------ |
-| Claude Code | about a minute after it ends | about 6 seconds after it shows | about 6 seconds after it shows |
-| Codex       | as it ends                   | as it shows                    | as it shows                    |
-
-Claude Code rings for a finished turn only once its prompt has sat idle for a
-minute, so a turn you watched end still needs you if you switch away within that
-minute. A Codex plan-mode prompt rings with the turn it ends, and a Codex
-`request_permissions` prompt rings nothing.
+Rex reads each agent's status directly (Claude Code and Codex through Rex's own
+hooks, Antigravity CLI through OSC 7501). `ws` reads those reports from Rex's
+server to drive sketchybar's `A` indicator and `ws focus agent`; see
+[docs/ws.md](../docs/ws.md#agents-that-need-you).

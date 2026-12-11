@@ -15,8 +15,8 @@ workspace manager.
   this checkout, so edits apply on next start or reload. Everything else updates
   through a switch.
 - **Worktrees and agents (`ws`):** a Go tool in `pkgs/ws` opens folders,
-  worktrees and pull requests in Rex or tmux with an agent ready, plus fuzzy
-  popups for switching, diffs, GitHub reviews and vault tasks.
+  worktrees and pull requests in Rex with an agent ready, plus fuzzy popups for
+  switching, diffs, GitHub reviews and vault tasks.
 - **Semantic Catppuccin theme:** `theme/meanings.nix` maps color roles (such as
   `error` or `muted`) to Catppuccin Latte and Mocha. Every app's colors generate
   from that single file, and `theme light`/`theme dark` switches them live.
@@ -37,7 +37,7 @@ ws rm NAME      # close a worktree's tab, remove it and delete its branch
 Most edits need only `home-switch`. See [docs/ws.md](docs/ws.md) or `ws --help`
 for all `ws` commands.
 
-### `ws` popups (Rex and tmux)
+### `ws` popups (Rex)
 
 | Key          | Popup                                                          |
 | ------------ | -------------------------------------------------------------- |

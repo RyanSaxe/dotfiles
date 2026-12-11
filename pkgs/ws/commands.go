@@ -78,7 +78,7 @@ var commands = []command{
 			tabOption, sessionOption,
 		},
 		about: `Switch to folder DIR's place, its tab or session, or open one for it when it has none.
-Outside Rex and tmux there is no terminal to open one in, so ws open fails.`,
+Outside Rex there is no terminal to open one in, so ws open fails.`,
 		more: placesHelp + `
 A layout is the panes a new place opens with, in ~/.config/ws/layouts/NAME.toml. agent,
 review and file are built in: agent runs the agent beside a shell, review opens {pr} in
@@ -112,7 +112,7 @@ COMMAND exits. When DIR has no place, ws opens one as ws open does, a worktree a
 session as open_as in ~/.config/ws/config.toml says, and types COMMAND into its shell in
 place of a layout, so that shell stays open after COMMAND exits. Run by a person, ws tab goes
 to the new tab, and run by an agent, it leaves the view alone. pair's launch script opens
-each agent it spawns this way. Outside Rex and tmux there is no terminal to open a tab in, so
+each agent it spawns this way. Outside Rex there is no terminal to open a tab in, so
 ws tab fails.`,
 		examples: []string{"ws tab . -- htop", "ws tab ~/worktrees/dotfiles/fix-login -- claude --effort high"},
 		run: func(b mux.Backend, c call) error {
@@ -140,7 +140,7 @@ ws tab fails.`,
 		},
 		about: `Make a worktree in ~/worktrees/PROJECT/NAME on a new branch NAME, copy the main checkout's
 ignored files, such as .env, into it, and start an agent there. It refuses when a tab or
-session named PROJECT/NAME is already open. Outside Rex and tmux, it only makes the worktree
+session named PROJECT/NAME is already open. Outside Rex, it only makes the worktree
 and prints its path.`,
 		more: placesHelp,
 		examples: []string{
@@ -198,8 +198,8 @@ anything when the project's folder is taken, or a session of its name is running
 
 ws trusts a new project, and a clone from an owner with repositories here, in Claude Code's
 ~/.claude.json, Codex's ~/.codex/config.toml and Antigravity's
-~/.gemini/antigravity-cli/settings.json, so its agent starts without asking. Outside Rex and
-tmux, ws project only makes the project and prints its path.`,
+~/.gemini/antigravity-cli/settings.json, so its agent starts without asking. Outside Rex,
+ws project only makes the project and prints its path.`,
 		examples: []string{
 			"ws project notes --in ~/Projects",
 			"ws project junegunn/fzf --in ~/Projects",
@@ -294,7 +294,7 @@ the ones that work on the tab and the selected row:
 		examples: []string{"ws pick go", "ws pick theme", "ws pick go --json"},
 		run: func(b mux.Backend, c call) error {
 			if c.flags["json"] == "true" {
-				return printPickJSON(agentBackend(b), c.args[0])
+				return printPickJSON(b, c.args[0])
 			}
 			return pick(b, c.args[0])
 		},
@@ -303,7 +303,7 @@ the ones that work on the tab and the selected row:
 		name: "focus", group: "Popups",
 		line: "ws focus agent|tasks|reviews", summary: "bring Rex forward, then jump to the agent that needs you\nor open the Inbox. Cmd-Alt-A, T and R run it",
 		args: "agent|tasks|reviews",
-		about: `Bring Rex onto AeroSpace's code workspace, or Ghostty on tmux when Rex isn't installed.
+		about: `Bring Rex onto AeroSpace's code workspace.
 Then ws focus agent goes to the agent that needs you first, and to the next one each time it
 runs, or to each agent in turn when none needs you. reviews opens the Inbox on Needs you, and
 tasks on its first Tasks tab. AeroSpace's Cmd-Alt-A, T and R run it.`,

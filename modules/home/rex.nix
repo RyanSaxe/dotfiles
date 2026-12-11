@@ -12,7 +12,9 @@ let
   cfg = config.dotfiles;
   rexMac =
     pkgs.stdenv.hostPlatform.isDarwin
-    && (if cfg.rex.enable != null then cfg.rex.enable else lib.elem "personal" cfg.roles);
+    && (if cfg.rex.enable != null then cfg.rex.enable else lib.elem "gui" cfg.roles);
+  rexLinux =
+    pkgs.stdenv.hostPlatform.isLinux && (lib.elem "base" cfg.roles || lib.elem "rex-server" cfg.roles);
   domain = "com.superlogical.rex";
   # The terminal colors, from theme/apps/terminal.nix, as Rex keeps them.
   themes = lib.genAttrs [ "dark" "light" ] (
@@ -28,7 +30,7 @@ in
 lib.mkMerge [
   # Rex's server reads its key bindings from this folder, so the Linux
   # computer that runs one gets it too.
-  (lib.mkIf (rexMac || lib.elem "rex-server" cfg.roles) {
+  (lib.mkIf (rexMac || rexLinux) {
     xdg.configFile."rex".source = config.lib.file.mkOutOfStoreSymlink "${cfg.repo}/config/rex";
   })
 

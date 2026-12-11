@@ -265,7 +265,7 @@ function M.apply(tokens)
   hl("MiniFilesTitleFocused", { fg = accent, bg = float })
 
   -- The chrome surface: sidebars that run to a terminal edge and read as
-  -- a continuation of tmux's bar. Ordinary sidebars opt in via
+  -- a continuation of Rex's chrome. Ordinary sidebars opt in via
   -- winhighlight; the Snacks explorer uses an active namespace in
   -- theme.surfaces.
   hl("ThemeChromeNormal", { fg = r.fg_muted, bg = p.chrome })
