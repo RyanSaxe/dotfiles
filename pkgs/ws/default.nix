@@ -13,7 +13,7 @@ buildGoModule {
     ) ./.;
   };
 
-  vendorHash = "sha256-LETU2NMOE/RdhPLskExN5DYOGAg8E8cvC7yEQCQbeGk=";
+  vendorHash = "sha256-S9Dnoc9kpcFbbIg+rBCyKknvHiFpC6JjnvJPK1bgts8=";
 
   checkFlags = [ "-v" ];
 
