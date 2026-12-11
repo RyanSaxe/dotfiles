@@ -1,7 +1,7 @@
 github.com/BurntSushi/toml v1.6.0 h1:dRaEfpa2VI55EwlIW72hMRHdWouJeRF7TPYhI+AUQjk=
 github.com/BurntSushi/toml v1.6.0/go.mod h1:ukJfTF/6rtPPRCnwkur4qwRxa8vTRFBF0uk2lLoLwho=
-github.com/RyanSaxe/rex-workspace v0.0.0-20261211212551-fc11a5424b8a h1:hKnkTlT6FykHHQZUBP4wwtXLBtllP+r/iHEQzC31G8U=
-github.com/RyanSaxe/rex-workspace v0.0.0-20261211212551-fc11a5424b8a/go.mod h1:pTf7BfRFpQIsgOjzgujFTQsVJMvXQaCUsB+MTutVpyE=
+github.com/RyanSaxe/rex-workspace v0.0.0-20261211214455-eb6a3de9eede h1:xA6rwDEsiTq1cJBtJuQWX2kMTlcruo9gZXvQwlXx0NM=
+github.com/RyanSaxe/rex-workspace v0.0.0-20261211214455-eb6a3de9eede/go.mod h1:pTf7BfRFpQIsgOjzgujFTQsVJMvXQaCUsB+MTutVpyE=
 github.com/alecthomas/assert/v2 v2.7.0 h1:QtqSACNS3tF7oasA8CU6A6sXZSBDqnm7RfpLl9bZqbE=
 github.com/alecthomas/assert/v2 v2.7.0/go.mod h1:Bze95FyfUr7x34QZrjL+XP+0qgp/zg8yS+TtBj1WA3k=
 github.com/alecthomas/chroma/v2 v2.14.0 h1:R3+wzpnUArGcQz7fCETQBzO5n9IMNi13iIs46aU4V9E=
