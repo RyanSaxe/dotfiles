@@ -7,8 +7,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"workspace/layout"
-	"workspace/mux"
+
+	"github.com/RyanSaxe/rex-workspace/layout"
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 )
 
 // onPath puts a script named name first on PATH.

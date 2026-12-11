@@ -8,7 +8,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"workspace/mux"
+
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 )
 
 // A command is one of ws's commands: its line in ws --help, the arguments

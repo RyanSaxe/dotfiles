@@ -14,10 +14,11 @@ import (
 	"strings"
 	"syscall"
 	"time"
-	"workspace/kitty"
-	"workspace/markdown"
-	"workspace/mux"
-	"workspace/popup"
+
+	"github.com/RyanSaxe/rex-workspace/kitty"
+	"github.com/RyanSaxe/rex-workspace/markdown"
+	"github.com/RyanSaxe/rex-workspace/popup"
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"

@@ -11,7 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"workspace/mux"
+
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 )
 
 // AeroSpace's Cmd-Alt-A, T and R run `ws focus`, which checks what had focus,

@@ -8,7 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
-	"workspace/mux"
+
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 
 	"github.com/BurntSushi/toml"
 )

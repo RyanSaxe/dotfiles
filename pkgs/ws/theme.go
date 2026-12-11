@@ -11,8 +11,9 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"workspace/kitty"
-	"workspace/popup"
+
+	"github.com/RyanSaxe/rex-workspace/kitty"
+	"github.com/RyanSaxe/rex-workspace/popup"
 
 	tea "github.com/charmbracelet/bubbletea"
 )

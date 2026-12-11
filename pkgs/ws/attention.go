@@ -14,7 +14,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
-	"workspace/mux"
+
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 )
 
 // Attention is what sketchybar's A, R and T letters show. The agent level

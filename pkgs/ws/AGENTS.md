@@ -8,23 +8,22 @@ Ryan uses every day, extends a popup or command that exists before it adds one,
 and reuses the frame every popup shares. If a change makes `ws` noticeably
 bigger, say why in its commit message and look for what can go.
 
-`ws` is a core and the popups built on it. The core is five packages that know
-nothing about Pokémon, pull requests or the vault, so they could be packaged on
-their own:
+`ws` is Ryan's personal dotfiles CLI built on top of the reusable core packages
+from
+[`github.com/RyanSaxe/rex-workspace`](https://github.com/RyanSaxe/rex-workspace):
 
+- `rex`: Rex sessions, tabs and panes, read in one `Snapshot` with each pane's
+  tab, what it runs, its agent's status and whether it needs you
 - `popup`: the frame every popup shares, fzf's matching, terminal captures
 - `kitty`: images drawn with Kitty's Unicode placeholders
 - `markdown`: markdown for a pane, with pictures and mermaid diagrams
-- `mux`: Rex sessions, tabs and panes, read in one `Snapshot` with each pane's
-  tab, what it runs, its agent's status and whether it needs you, the places
-  folders are open in, and the actions on them
 - `layout`: session layouts and shell quoting
+- `agents`: coding-agent CLI settings, prompt formatting and workspace trust
+- `worktree`: git worktree helpers and squash-merge branch cleanup
 
-The command in this folder holds everything that knows Ryan's setup: the CLI,
-each popup as a `popup.Popup` value, worktrees, attention, the vault's tasks,
-the mascot, and GitHub's private images. The core never imports it, and settings
-the core needs, such as the backend or whether the terminal draws images, are
-passed in rather than read from globals.
+This folder holds everything that knows Ryan's setup: the `ws` CLI, each popup
+as a `popup.Popup` value, attention for sketchybar, AeroSpace focus jumps, the
+vault's tasks, the Pokémon mascot, and GitHub's private images.
 
 The Inbox popup is two halves joined by `inboxPopup` in `popups.go`: the reviews
 tabs from `reviews.go`, then the Tasks tabs from `tasks.go`. Each half is a

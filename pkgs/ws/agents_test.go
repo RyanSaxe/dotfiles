@@ -7,7 +7,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"workspace/mux"
+
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 )
 
 // The Agents tab lists the latest status report first, whatever the
