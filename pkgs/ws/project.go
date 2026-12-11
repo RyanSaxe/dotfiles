@@ -163,7 +163,7 @@ func (p project) checkTarget(b mux.Backend, dir string) (string, error) {
 		return "", fmt.Errorf("%s is taken, so ws made nothing", tilde(dir))
 	}
 	switch _, found, err := mux.Find(b, labelFor(dir)); {
-	case err != nil:
+	case err != nil && b.Inside():
 		return "", err
 	case found:
 		return "", fmt.Errorf("a session named %s is already running, so close it first", labelFor(dir))

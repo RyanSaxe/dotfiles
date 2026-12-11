@@ -105,6 +105,13 @@ type start struct {
 // Outside Rex there is no terminal to make one in, so it fails when
 // the caller needs the place, and prints the folder otherwise.
 func open(b mux.Backend, dir string, s start, needsPlace bool) error {
+	if !b.Inside() && !s.show {
+		if needsPlace {
+			return errors.New("there is no terminal to open a session in, so run this inside Rex")
+		}
+		fmt.Println(dir)
+		return nil
+	}
 	snap, err := b.Snapshot()
 	if err != nil {
 		return err
@@ -259,7 +266,7 @@ func newWorktree(b mux.Backend, from, name, base string, s start) error {
 	label := labelFor(dir)
 	// open would go to that place, and start no agent and send no prompt.
 	switch _, found, err := mux.Find(b, label); {
-	case err != nil:
+	case err != nil && b.Inside():
 		return err
 	case found:
 		return fmt.Errorf("a session or tab named %s is already open, so close it or pick another name", label)
