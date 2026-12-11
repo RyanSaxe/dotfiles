@@ -115,7 +115,24 @@
         "nixpkgs": "nixpkgs",
         "pair": "pair",
         "rex": "rex",
+        "skills": "skills",
         "sops-nix": "sops-nix"
+      }
+    },
+    "skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797006446,
+        "narHash": "sha256-xkQB/wy9mHUtFJF1rTW0UuTyEMQnXUDTae30WgPKRKY=",
+        "owner": "RyanSaxe",
+        "repo": "skills",
+        "rev": "9ccbfb9035eea6ab5104772e70543aa9b0883ac8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "RyanSaxe",
+        "repo": "skills",
+        "type": "github"
       }
     },
     "sops-nix": {
