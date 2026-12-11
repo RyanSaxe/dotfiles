@@ -21,7 +21,7 @@ ai-harness/
 ├── references/       what AGENTS.md says to read before writing code
 │                     or tests, or checking work
 ├── skills/           local Agent Skills: worktrees and project-setup
-│                     (verify-pr, repo-docs and wiki come from RyanSaxe/skills)
+│                     (verify, ship, repo-docs and wiki come from RyanSaxe/skills)
 ├── tools/            notify-pushover.zsh, the agents' push hook,
 │                     link-agent-skills.sh, which shares Codex's skills
 │                     with Claude Code and Antigravity CLI, and

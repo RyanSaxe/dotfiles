@@ -8,7 +8,7 @@ here applies at their next session.
 | [`worktrees`](worktrees/SKILL.md)         | Start, watch and remove worktree agents with `ws`, and message them with `pair`. |
 | [`project-setup`](project-setup/SKILL.md) | Set up a repository's tools, checks and docs, or bring one in line.              |
 
-Portable skills (`verify-pr`, `repo-docs` and `wiki`) live in
+Portable skills (`verify`, `ship`, `repo-docs` and `wiki`) live in
 [`RyanSaxe/skills`](https://github.com/RyanSaxe/skills) and are pinned via the
 `skills` input in `flake.nix` so `home-switch` links them alongside the skills
 here.
