@@ -455,7 +455,14 @@ func TestAFailedNewWorktreeLeavesNothingBehind(t *testing.T) {
 	withConfig(t, "claude", "tab")
 	failsToStart("fix-login", start{layout: "agent", agent: "opus"})
 	failsToStart("taken", start{layout: "agent"})
-	onPath(t, "rsync", "exit 1")
+	if err := os.WriteFile(filepath.Join(repo, ".gitignore"), []byte(".env\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	unreadable := filepath.Join(repo, ".env")
+	if err := os.WriteFile(unreadable, []byte("SECRET=1\n"), 0o000); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(unreadable, 0o600) })
 	failsToStart("no-copy", start{layout: "agent"})
 }
 
@@ -467,6 +474,14 @@ func TestAFailedPullRequestCopyRemovesItsWorktree(t *testing.T) {
 	clearGitHookEnv(t)
 	repo := t.TempDir()
 	initBaseRepo(t, repo, []string{"branch", "feature"}) // the pull request's branch, already local
+	if err := os.WriteFile(filepath.Join(repo, ".gitignore"), []byte(".env\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	unreadable := filepath.Join(repo, ".env")
+	if err := os.WriteFile(unreadable, []byte("SECRET=1\n"), 0o000); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(unreadable, 0o600) })
 	oldRoot := worktreeRoot
 	worktreeRoot = t.TempDir()
 	t.Cleanup(func() { worktreeRoot = oldRoot })
@@ -474,7 +489,6 @@ func TestAFailedPullRequestCopyRemovesItsWorktree(t *testing.T) {
 view) echo "feature https://github.com/o/r/pull/7";;
 checkout) git checkout -q feature;;
 esac`)
-	onPath(t, "rsync", "exit 1")
 	withConfig(t, "claude", "tab")
 	if _, err := pullRequest(nil, repo, "7", start{layout: "review"}); err == nil {
 		t.Error("ws pr 7 succeeded")
