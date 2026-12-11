@@ -1,5 +1,5 @@
--- Which windows paint on the chrome surface (the chrome color, like
--- tmux's bar).
+-- Which windows paint on the chrome surface (the chrome color, matching
+-- Rex's chrome).
 --
 -- Neovim already separates hovering from anchored chrome: floats get
 -- `NormalFloat`, everything else gets `Normal`. So the only windows that

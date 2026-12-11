@@ -1,5 +1,5 @@
-# The macOS settings that belong to the user: Ctrl-Space freed for Rex and
-# tmux, and Caps Lock per keyboard. Light or dark is macOS's own setting,
+# The macOS settings that belong to the user: Ctrl-Space freed for Rex,
+# and Caps Lock per keyboard. Light or dark is macOS's own setting,
 # which `theme` changes.
 {
   config,

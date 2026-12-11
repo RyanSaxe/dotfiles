@@ -15,9 +15,9 @@
 # The prompt shows identity, declared facts, and chosen state — never
 # inventory (installed toolchains, incidental file types).
 #
-# Both lines open with a space: tmux gives panes no padding, so the shell
-# owns its gutter and text rests off the pane border instead of hugging
-# it. Command output still starts at column 0 — nothing sits between an
+# Both lines open with a space so the shell owns its left gutter and text
+# rests off the pane border instead of hugging it. Command output still starts
+# at column 0 — nothing sits between an
 # app and the border.
 #
 # Every segment is precomputed once per prompt by prompt-segments.sh (one

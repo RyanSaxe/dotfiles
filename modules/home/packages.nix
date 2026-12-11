@@ -1,5 +1,5 @@
 # Command-line tools, by role. A tool goes in the list of the role that
-# needs it; programs with their own module (git, tmux, Neovim) install
+# needs it; programs with their own module (git, Rex, Neovim) install
 # themselves there.
 {
   config,
@@ -105,8 +105,7 @@ in
         ]
         ++ [ mermaid-cli ]
       )
-      # Rex and sketchybar use JetBrains Mono's Nerd Fonts, and Ghostty the
-      # JetBrains Mono built into it.
+      # Rex and sketchybar use JetBrains Mono's Nerd Fonts.
       ++ lib.optionals (has "gui") [ pkgs.nerd-fonts.jetbrains-mono ]
       ++ lib.optionals (has "personal") [
         # pi, which pair's hub can wake, and the Python that `python3` runs.

@@ -1,6 +1,5 @@
-# The terminal's own colors, in Rex's and Ghostty's formats, so both
-# terminals show the same ones. The rex module stores Rex's two themes in
-# its settings, and the ghostty module writes Ghostty's.
+# The terminal's own colors, in Rex's format. The rex module stores Rex's two
+# themes in its settings.
 {
   lib,
   t,
@@ -101,8 +100,7 @@ let
           ];
     in
     "#" + lib.concatMapStrings byte rgb;
-  # Rex identifies a theme by its id, which the rex module selects. The ids,
-  # times and sources are from when Rex imported Ghostty's Catppuccin files.
+  # Rex identifies a theme by its id, which the rex module selects.
   rex =
     both
       {
@@ -132,7 +130,8 @@ in
     }
   );
 
-  "ghostty-theme" = lib.concatLines (
+  # Rex for iOS imports custom palettes in Ghostty's key=value syntax.
+  "rex-ios-theme" = lib.concatLines (
     lib.imap0 (i: color: "palette = ${toString i}=${color}") colors.ansi
     ++ [
       "background = ${colors.background}"
