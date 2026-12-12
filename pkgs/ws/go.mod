@@ -4,7 +4,7 @@ go 1.25
 
 require (
 	github.com/BurntSushi/toml v1.6.0
-	github.com/RyanSaxe/rex-workspace v0.0.0-20261212104909-fdc73c77b73f
+	github.com/RyanSaxe/rex-workspace v0.0.0-20261212135949-a4931ad88e1d
 	github.com/charmbracelet/bubbletea v1.3.10
 	github.com/charmbracelet/lipgloss v1.1.1-0.20250404203927-76690c660834
 	github.com/charmbracelet/x/ansi v0.11.6
