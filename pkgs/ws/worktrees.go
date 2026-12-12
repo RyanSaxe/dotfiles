@@ -89,7 +89,7 @@ func worktreeActions(b mux.Backend) []popup.Action {
 	return []popup.Action{
 		{Key: "enter", Help: "go", Run: func(r popup.Row) tea.Cmd {
 			w := r.Data.(worktreeRow)
-			return popup.Do(func() error { return open(b, w.Path, start{}, true) }, popup.Quit)
+			return popup.Do(func() error { return open(b, w.Path, start{}) }, popup.Quit)
 		}},
 		// The new worktree belongs to the project ws runs in, as with ws new,
 		// whichever project's row is selected. Outside a project, it belongs

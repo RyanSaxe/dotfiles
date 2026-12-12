@@ -7,7 +7,6 @@ package main
 import (
 	"cmp"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -102,43 +101,34 @@ type start struct {
 }
 
 // open shows dir's place, making it from the layout when there is none.
-// Outside Rex there is no terminal to make one in, so it fails when
-// the caller needs the place, and prints the folder otherwise.
-func open(b mux.Backend, dir string, s start, needsPlace bool) error {
-	if !b.Inside() && !s.show {
-		if needsPlace {
-			return errors.New("there is no terminal to open a session in, so run this inside Rex")
-		}
-		fmt.Println(dir)
-		return nil
-	}
+func open(b mux.Backend, dir string, s start) error {
 	snap, err := b.Snapshot()
 	if err != nil {
 		return err
 	}
-	place, found, err := findOrOpenPlace(b, snap, dir, s, needsPlace)
+	place, err := findOrOpenPlace(b, snap, dir, s)
 	if err != nil {
 		return err
 	}
-	if !found || (!interactive && !s.show) {
+	if !interactive && !s.show {
 		fmt.Println(dir)
 		return nil
 	}
-	return b.Show(place)
+	if err := b.Show(place); err != nil {
+		if mux.IsNoClientError(err) {
+			fmt.Println(dir)
+			return nil
+		}
+		return err
+	}
+	return nil
 }
 
-func findOrOpenPlace(b mux.Backend, snap mux.Snapshot, dir string, s start, needsPlace bool) (mux.Place, bool, error) {
+func findOrOpenPlace(b mux.Backend, snap mux.Snapshot, dir string, s start) (mux.Place, error) {
 	if place, found := snap.Find(labelFor(dir)); found {
-		return place, true, nil
+		return place, nil
 	}
-	if !b.Inside() {
-		if needsPlace {
-			return mux.Place{}, false, errors.New("there is no terminal to open a session in, so run this inside Rex")
-		}
-		return mux.Place{}, false, nil
-	}
-	place, err := openNewPlace(b, snap, dir, s)
-	return place, err == nil, err
+	return openNewPlace(b, snap, dir, s)
 }
 
 func openNewPlace(b mux.Backend, snap mux.Snapshot, dir string, s start) (mux.Place, error) {
@@ -171,9 +161,6 @@ func openNewPlace(b mux.Backend, snap mux.Snapshot, dir string, s start) (mux.Pl
 // place of a layout. A person who runs it goes to the tab, and an agent's
 // run leaves what the user sees alone.
 func runInTab(b mux.Backend, dir string, command []string) error {
-	if !b.Inside() {
-		return errors.New("there is no terminal to open a tab in, so run this inside Rex")
-	}
 	snap, err := b.Snapshot()
 	if err != nil {
 		return err
@@ -191,7 +178,10 @@ func runInTab(b mux.Backend, dir string, command []string) error {
 	if err != nil || !interactive {
 		return err
 	}
-	return b.Show(place)
+	if err := b.Show(place); err != nil && !mux.IsNoClientError(err) {
+		return err
+	}
+	return nil
 }
 
 // makePlace makes dir's place with panes in it. As a tab, a worktree is a
@@ -266,7 +256,7 @@ func newWorktree(b mux.Backend, from, name, base string, s start) error {
 	label := labelFor(dir)
 	// open would go to that place, and start no agent and send no prompt.
 	switch _, found, err := mux.Find(b, label); {
-	case err != nil && b.Inside():
+	case err != nil:
 		return err
 	case found:
 		return fmt.Errorf("a session or tab named %s is already open, so close it or pick another name", label)
@@ -279,7 +269,7 @@ func newWorktree(b mux.Backend, from, name, base string, s start) error {
 		_, _ = git(main, "branch", "-D", name)
 		return err
 	}
-	return open(b, dir, s, false)
+	return open(b, dir, s)
 }
 
 // pullRequest opens a pull request's worktree as s says, and its layout can
@@ -302,7 +292,7 @@ func pullRequest(b mux.Backend, from, number string, s start) (string, error) {
 	// git lets a branch live in one worktree, so a pull request already
 	// checked out somewhere opens there.
 	if dir := checkedOut(main, branch); dir != "" {
-		return dir, open(b, dir, s, false)
+		return dir, open(b, dir, s)
 	}
 	dir := filepath.Join(worktreeRoot, filepath.Base(main), "pr-"+number)
 	if _, err := git(main, "worktree", "add", "--detach", dir); err != nil {
@@ -317,7 +307,7 @@ func pullRequest(b mux.Backend, from, number string, s start) (string, error) {
 		_, _ = git(main, "worktree", "remove", "--force", dir)
 		return "", err
 	}
-	return dir, open(b, dir, s, false)
+	return dir, open(b, dir, s)
 }
 
 // copyIgnored gives a new worktree the main checkout's ignored files, such

@@ -189,7 +189,6 @@ func (m made) String() string {
 }
 
 func (r *recorder) Snapshot() (mux.Snapshot, error) { return r.snapshot, nil }
-func (r *recorder) Inside() bool                    { return true }
 func (r *recorder) Create(label, dir string, panes []layout.Pane) (mux.Place, error) {
 	r.made = append(r.made, made{label: label, dir: dir, panes: panes})
 	return mux.Place{Label: label, Session: "session:" + label, Whole: true}, nil
@@ -504,12 +503,11 @@ esac`)
 
 type deadServerBackend struct{ recorder }
 
-func (deadServerBackend) Inside() bool { return false }
 func (deadServerBackend) Snapshot() (mux.Snapshot, error) {
 	return mux.Snapshot{}, errors.New("no Rex server is running")
 }
 
-func TestOutsideRexWithoutRunningServer(t *testing.T) {
+func TestFailsClearlyWithoutRunningRexServer(t *testing.T) {
 	requireTools(t, "git")
 	clearGitHookEnv(t)
 	repo := t.TempDir()
@@ -520,22 +518,28 @@ func TestOutsideRexWithoutRunningServer(t *testing.T) {
 	t.Cleanup(func() { worktreeRoot, interactive = oldRoot, oldInteractive })
 	withConfig(t, "claude", "tab")
 	dead := func(string) mux.Backend { return &deadServerBackend{} }
-
-	if err := run("new", []string{"offline-wt"}, dead); err != nil {
-		t.Fatalf("ws new outside Rex failed when server down: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(worktreeRoot, filepath.Base(repo), "offline-wt", ".git")); err != nil {
-		t.Errorf("worktree not created offline: %v", err)
-	}
 	parent := t.TempDir()
-	if err := run("project", []string{"offline-proj", "--in", parent}, dead); err != nil {
-		t.Fatalf("ws project outside Rex failed when server down: %v", err)
+
+	for _, tc := range []struct {
+		cmd  string
+		args []string
+	}{
+		{"new", []string{"offline-wt"}},
+		{"project", []string{"offline-proj", "--in", parent}},
+		{"open", []string{repo}},
+		{"tab", []string{repo, "--", "echo", "hi"}},
+	} {
+		err := run(tc.cmd, tc.args, dead)
+		if err == nil || !strings.Contains(err.Error(), "no Rex server is running") {
+			t.Errorf("ws %s without Rex server error = %v, want 'no Rex server is running'", tc.cmd, err)
+		}
 	}
-	if _, err := os.Stat(filepath.Join(parent, "offline-proj", ".git")); err != nil {
-		t.Errorf("project not created offline: %v", err)
-	}
-	err := run("open", []string{repo}, dead)
-	if err == nil || !strings.Contains(err.Error(), "run this inside Rex") {
-		t.Errorf("ws open outside Rex error = %v, want 'run this inside Rex'", err)
+	for _, leftover := range []string{
+		filepath.Join(worktreeRoot, filepath.Base(repo), "offline-wt"),
+		filepath.Join(parent, "offline-proj"),
+	} {
+		if _, err := os.Stat(leftover); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("left %s behind when Rex server was down: %v", leftover, err)
+		}
 	}
 }

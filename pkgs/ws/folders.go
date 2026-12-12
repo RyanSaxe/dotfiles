@@ -107,7 +107,7 @@ func placeActions(b mux.Backend) []popup.Action {
 				if p.at.Session != "" {
 					return b.Show(p.at)
 				}
-				return open(b, p.dir, start{}, true)
+				return open(b, p.dir, start{})
 			}, popup.Quit)
 		}},
 		{Key: "ctrl+t", Help: "new project", Always: true, When: func(tab int, _ popup.Row) bool { return tab == foldersTab }, Run: func(popup.Row) tea.Cmd {

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -348,17 +347,6 @@ func taskActions(b mux.Backend, vault, project string) []popup.Action {
 		{Key: "enter", Help: "edit", Run: func(r popup.Row) tea.Cmd {
 			t := r.Data.(task)
 			edit := []string{"nvim", "+" + strconv.Itoa(t.Line), filepath.Join(vault, t.File)}
-			// Outside Rex there's no tab to open, so Neovim runs
-			// in the popup.
-			if !b.Inside() {
-				cmd := exec.Command("nvim", "+"+strconv.Itoa(t.Line), filepath.Join(vault, t.File)) //nolint:gosec // opens vault note in local nvim
-				return tea.ExecProcess(cmd, func(err error) tea.Msg {
-					if err != nil {
-						return popup.Notice(err.Error())
-					}
-					return popup.Reload("")
-				})
-			}
 			return popup.Do(func() error { return runInTab(b, taskFolder(vault, t), edit) }, popup.Quit)
 		}},
 		{Key: "ctrl+t", Help: "add", Always: true, Run: func(popup.Row) tea.Cmd {

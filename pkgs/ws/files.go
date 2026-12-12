@@ -92,7 +92,7 @@ func openFile(b mux.Backend, dir, file string) error {
 		return err
 	}
 	if !found {
-		return open(b, dir, start{layout: "file", file: file}, true)
+		return open(b, dir, start{layout: "file", file: file})
 	}
 	return showTab(b, p, dir, "nvim", file)
 }
