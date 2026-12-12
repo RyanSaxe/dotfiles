@@ -122,11 +122,11 @@
     "skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1797073114,
-        "narHash": "sha256-j/BDAdHHCWBN+Ngo8FfBR9c4Q98Jfdh3dgDzAIUyZ8I=",
+        "lastModified": 1797083136,
+        "narHash": "sha256-k1GFfbXZ4Zuqj3N44DQn58TvKvcbgA+IRDlJeYIXe1o=",
         "owner": "RyanSaxe",
         "repo": "skills",
-        "rev": "aef16aa98f8da7d2554f311fc2728a08ae9b5084",
+        "rev": "d3a0c18c0d3b58755e5305fb67bf5363808ee186",
         "type": "github"
       },
       "original": {
