@@ -17,8 +17,9 @@ import (
 	"regexp"
 	"sync"
 	"time"
-	"workspace/kitty"
-	"workspace/markdown"
+
+	"github.com/RyanSaxe/rex-workspace/kitty"
+	"github.com/RyanSaxe/rex-workspace/markdown"
 )
 
 // markdownIn is how this program renders markdown: in the theme's glamour

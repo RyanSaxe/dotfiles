@@ -1,3 +1,4 @@
+// Popup dispatch, shared loading helpers, and JSON palette export for ws pick.
 package main
 
 import (
@@ -9,50 +10,49 @@ import (
 	"slices"
 	"strings"
 	"sync"
-	"workspace/kitty"
-	"workspace/mux"
-	"workspace/popup"
+
+	"github.com/RyanSaxe/rex-workspace/kitty"
+	"github.com/RyanSaxe/rex-workspace/popup"
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/mattn/go-isatty"
 )
 
 func pick(b mux.Backend, name string) error {
-	term := b.Images()
 	dir, _ := os.Getwd()
-	popups := map[string]func() popup.Popup{
-		"go":        func() popup.Popup { return goPopup(b, foldersTab) },
-		"worktrees": func() popup.Popup { return goPopup(b, worktreesTab) },
-		"sessions":  func() popup.Popup { return goPopup(b, sessionsTab) },
-		"agents":    func() popup.Popup { return goPopup(b, agentsTab) },
-		"inbox":     func() popup.Popup { return inboxPopup(b, term, false) },
-		"reviews":   func() popup.Popup { return inboxPopup(b, term, false) },
-		"tasks":     func() popup.Popup { return inboxPopup(b, term, true) },
-		"theme":     func() popup.Popup { return themePopup(term) },
-		"files":     func() popup.Popup { return filesPopup(b, dir) },
-		"keys":      func() popup.Popup { return keysPopup(b) },
+	popups := map[string]func(kitty.Terminal) popup.Popup{
+		"go":        func(kitty.Terminal) popup.Popup { return goPopup(b, foldersTab) },
+		"worktrees": func(kitty.Terminal) popup.Popup { return goPopup(b, worktreesTab) },
+		"sessions":  func(kitty.Terminal) popup.Popup { return goPopup(b, sessionsTab) },
+		"agents":    func(kitty.Terminal) popup.Popup { return goPopup(b, agentsTab) },
+		"inbox":     func(term kitty.Terminal) popup.Popup { return inboxPopup(b, term, false) },
+		"reviews":   func(term kitty.Terminal) popup.Popup { return inboxPopup(b, term, false) },
+		"tasks":     func(term kitty.Terminal) popup.Popup { return inboxPopup(b, term, true) },
+		"theme":     themePopup,
+		"files":     func(kitty.Terminal) popup.Popup { return filesPopup(b, dir) },
+		"keys":      func(kitty.Terminal) popup.Popup { return keysPopup(b) },
 	}
 	build, ok := popups[name]
 	if !ok {
 		return fmt.Errorf("no popup named %s, only go, worktrees, sessions, agents, inbox, reviews, tasks, theme, keys or files", name)
 	}
+	if !interactive || !isatty.IsTerminal(os.Stdin.Fd()) || !isatty.IsTerminal(os.Stdout.Fd()) {
+		return fmt.Errorf("pick %s requires an interactive terminal (use --json for go or agents)", name)
+	}
+	term := b.Images()
 	// The mascot's accent colors the popups, and only the popups.
 	if hex := accentColor(); hex != "" {
 		popup.Accent = lipgloss.NewStyle().Foreground(lipgloss.Color(hex))
 	}
-	// Rex starts a new pane, such as the float a popup opens in, at 80×24, and
-	// gives it its real size once the app draws it.
-	var placeholder tea.WindowSizeMsg
-	if _, ok := b.(mux.Rex); ok {
-		placeholder = tea.WindowSizeMsg{Width: 80, Height: 24}
-	}
 	// The mascot and its accent are drawn again on each reload, so the theme
 	// popup shows a new mascot and its color as soon as it's set.
-	return popup.Run(build(), func() popup.Art {
+	return popup.Run(build(term), func() popup.Art {
 		art := mascotArt(2, term)
 		art.Accent = accentColor()
 		return art
-	}, placeholder)
+	}, popup.Placeholder(b))
 }
 
 // perLoad shares work between the tabs of one load: the first tab to ask
@@ -300,10 +300,11 @@ func agentPickItems(b mux.Backend) ([]pickItem, error) {
 		if app == "claude-code" {
 			app = ""
 		}
-		sub := strings.Join(slices.DeleteFunc([]string{p.Label, tilde(p.Folder), app}, func(v string) bool { return v == "" }), " · ")
+		placeLabel := cmp.Or(p.TabName, p.Label)
+		sub := strings.Join(slices.DeleteFunc([]string{placeLabel, tilde(p.Folder), app}, func(v string) bool { return v == "" }), " · ")
 		items = append(items, pickItem{
 			ID:        p.Session + "|" + p.ID,
-			Title:     cmp.Or(p.Title, p.Label),
+			Title:     cmp.Or(p.Title, placeLabel),
 			Subtitle:  sub,
 			Icon:      "terminal",
 			Detail:    p.Status.String(),

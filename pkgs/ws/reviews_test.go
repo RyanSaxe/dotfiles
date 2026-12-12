@@ -6,9 +6,10 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"workspace/kitty"
-	"workspace/mux"
-	"workspace/popup"
+
+	"github.com/RyanSaxe/rex-workspace/kitty"
+	"github.com/RyanSaxe/rex-workspace/popup"
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 )
 
 // working is the popup's action on key that works on the tab and the row,

@@ -11,8 +11,9 @@ import (
 	"slices"
 	"strings"
 	"time"
-	"workspace/mux"
-	"workspace/popup"
+
+	"github.com/RyanSaxe/rex-workspace/popup"
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -229,7 +230,7 @@ func (p project) makeAndOpen(b mux.Backend) tea.Cmd {
 		if err != nil {
 			return err
 		}
-		return open(b, dir, p.start(), true)
+		return open(b, dir, p.start())
 	}, popup.Quit))
 }
 

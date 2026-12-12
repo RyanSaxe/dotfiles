@@ -1,3 +1,4 @@
+// Command registry, usage text, and CLI flag parsing for ws.
 package main
 
 import (
@@ -8,7 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"workspace/mux"
+
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 )
 
 // A command is one of ws's commands: its line in ws --help, the arguments
@@ -51,7 +53,7 @@ func (c call) start() (start, error) {
 }
 
 var (
-	agentOption      = option{"agent", "claude|codex|agy", "start this agent instead of the default"}
+	agentOption      = option{"agent", "claude|codex|agy|pi|copilot", "start this agent instead of the default"}
 	promptOption     = option{"prompt", "TEXT", "the agent's first prompt"}
 	tabOption        = option{"tab", "", "open the worktree as a tab of its project's session, overriding the\nconfig's open_as"}
 	sessionOption    = option{"session", "", "open the worktree as a session of its own, overriding the config's\nopen_as"}
@@ -77,8 +79,7 @@ var commands = []command{
 			{"client", "ID", "the Rex app to switch, even when stdout is not a terminal"},
 			tabOption, sessionOption,
 		},
-		about: `Switch to folder DIR's place, its tab or session, or open one for it when it has none.
-Outside Rex there is no terminal to open one in, so ws open fails.`,
+		about: `Switch to folder DIR's place, its tab or session, or open one for it when it has none.`,
 		more: placesHelp + `
 A layout is the panes a new place opens with, in ~/.config/ws/layouts/NAME.toml. agent,
 review and file are built in: agent runs the agent beside a shell, review opens {pr} in
@@ -99,7 +100,7 @@ Neovim, and file opens {file} in Neovim. A pane's run can use {agent}, {prompt},
 				b = mux.Rex{Client: client}
 				s.show = true
 			}
-			return open(b, dir, s, true)
+			return open(b, dir, s)
 		},
 	},
 	{
@@ -112,8 +113,7 @@ COMMAND exits. When DIR has no place, ws opens one as ws open does, a worktree a
 session as open_as in ~/.config/ws/config.toml says, and types COMMAND into its shell in
 place of a layout, so that shell stays open after COMMAND exits. Run by a person, ws tab goes
 to the new tab, and run by an agent, it leaves the view alone. pair's launch script opens
-each agent it spawns this way. Outside Rex there is no terminal to open a tab in, so
-ws tab fails.`,
+each agent it spawns this way.`,
 		examples: []string{"ws tab . -- htop", "ws tab ~/worktrees/dotfiles/fix-login -- claude --effort high"},
 		run: func(b mux.Backend, c call) error {
 			dir, _ := filepath.Abs(c.args[0])
@@ -140,8 +140,7 @@ ws tab fails.`,
 		},
 		about: `Make a worktree in ~/worktrees/PROJECT/NAME on a new branch NAME, copy the main checkout's
 ignored files, such as .env, into it, and start an agent there. It refuses when a tab or
-session named PROJECT/NAME is already open. Outside Rex, it only makes the worktree
-and prints its path.`,
+session named PROJECT/NAME is already open.`,
 		more: placesHelp,
 		examples: []string{
 			"ws new fix-login",
@@ -198,8 +197,7 @@ anything when the project's folder is taken, or a session of its name is running
 
 ws trusts a new project, and a clone from an owner with repositories here, in Claude Code's
 ~/.claude.json, Codex's ~/.codex/config.toml and Antigravity's
-~/.gemini/antigravity-cli/settings.json, so its agent starts without asking. Outside Rex,
-ws project only makes the project and prints its path.`,
+~/.gemini/antigravity-cli/settings.json, so its agent starts without asking.`,
 		examples: []string{
 			"ws project notes --in ~/Projects",
 			"ws project junegunn/fzf --in ~/Projects",
@@ -225,7 +223,7 @@ ws project only makes the project and prints its path.`,
 			if err != nil {
 				return err
 			}
-			return open(b, dir, p.start(), false)
+			return open(b, dir, p.start())
 		},
 	},
 	{
@@ -315,11 +313,12 @@ tasks on its first Tasks tab. AeroSpace's Cmd-Alt-A, T and R run it.`,
 	{
 		name: "agent", group: "Settings",
 		line: "ws agent", summary: "print the agent ws starts, with its model and effort",
-		about: `Print the agent ws starts, which ~/.config/ws/config.toml names, then the model and effort
-its own settings give it: model and effortLevel in ~/.claude/settings.json for claude,
-model and model_reasoning_effort in ~/.codex/config.toml for codex, and model (with any
-effort suffix) in ~/.gemini/antigravity-cli/settings.json for agy. home-switch writes ws's
-config from the host file's dotfiles.ws.agent, and Claude Code's and Codex's settings from
+		about: `Print the agent ws starts, which ~/.config/ws/config.toml names (claude, codex, agy, pi or
+copilot), then the model and effort its own settings give it: model and effortLevel in
+~/.claude/settings.json for claude, model and model_reasoning_effort in ~/.codex/config.toml
+for codex, and model (with any effort suffix) in ~/.gemini/antigravity-cli/settings.json for
+agy (pi and copilot have no separate settings file read here). home-switch writes ws's config
+from the host file's dotfiles.ws.agent, and Claude Code's and Codex's settings from
 modules/home/agents.nix. ws starts the agent with no flags of its own, and ws new and ws pr
 pass it the words after their --, which override its settings for that session.`,
 		examples: []string{"ws agent", "ws new fix-login -- --effort high"},

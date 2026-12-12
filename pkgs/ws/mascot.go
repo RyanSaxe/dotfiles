@@ -17,8 +17,9 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"workspace/kitty"
-	"workspace/popup"
+
+	"github.com/RyanSaxe/rex-workspace/kitty"
+	"github.com/RyanSaxe/rex-workspace/popup"
 )
 
 // A mascot is named provider:id. pokemon and shiny-pokemon come from

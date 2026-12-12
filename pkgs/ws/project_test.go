@@ -8,7 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
-	"workspace/mux"
+
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 
 	"github.com/BurntSushi/toml"
 )
@@ -53,11 +54,11 @@ func trusted(t *testing.T, dir string) (claude, codex, agy bool) {
 
 type projectTestEnv struct {
 	calls string
+	mux   *recorder
 }
 
 func (e projectTestEnv) ws(words ...string) error {
-	backend := func(string) mux.Backend { return mux.Detect(func(string) string { return "" }, "") }
-	return run("project", words, backend)
+	return run("project", words, func(string) mux.Backend { return e.mux })
 }
 
 func (e projectTestEnv) cloned() string {
@@ -75,6 +76,7 @@ func setupProjectTestEnv(t *testing.T) projectTestEnv {
 	oldHome := home
 	home = t.TempDir()
 	t.Cleanup(func() { home = oldHome })
+	withConfig(t, "claude", "tab")
 
 	day := func(d int) time.Time { return time.Date(2026, 11, d, 12, 0, 0, 0, time.UTC) }
 	repoAt(t, filepath.Join(home, "Projects", "a"), "https://github.com/alice/a", day(1))
@@ -90,9 +92,18 @@ func setupProjectTestEnv(t *testing.T) projectTestEnv {
 	calls := filepath.Join(t.TempDir(), "calls")
 	onPath(t, "gh", `echo "$*" >> `+calls+`
 mkdir -p "$4/.git" && printf '[remote "origin"]\n\turl = https://github.com/%s\n' "$3" > "$4/.git/config"`)
-	// A Rex server with sessions for Projects/busy and Games/fresh.
-	onPath(t, "rex", `case "$*" in *"do -"*) cat >/dev/null; printf '{"sessions":[{"id":"s:busy","label":"Projects/busy"},{"id":"s:fresh","label":"Games/fresh"}],"panes":[{"session":"s:busy","label":"Projects/busy","id":"b1","tab":"w1","focused":true,"landing":true,"visible":true,"program":"zsh","folder":"/elsewhere"},{"session":"s:fresh","label":"Games/fresh","id":"b2","tab":"w2","focused":true,"landing":true,"visible":true,"program":"zsh","folder":"/elsewhere"}]}\n';; esac`)
-	return projectTestEnv{calls: calls}
+	// A Rex backend with sessions for Projects/busy and Games/fresh.
+	rec := &recorder{snapshot: mux.Snapshot{
+		Sessions: []mux.Session{
+			{ID: "s:busy", Label: "Projects/busy"},
+			{ID: "s:fresh", Label: "Games/fresh"},
+		},
+		Panes: []mux.Pane{
+			{Session: "s:busy", Label: "Projects/busy", ID: "b1", Tab: "w1", Focused: true, Landing: true, Visible: true, Program: "zsh", Folder: "/elsewhere"},
+			{Session: "s:fresh", Label: "Games/fresh", ID: "b2", Tab: "w2", Focused: true, Landing: true, Visible: true, Program: "zsh", Folder: "/elsewhere"},
+		},
+	}}
+	return projectTestEnv{calls: calls, mux: rec}
 }
 
 func checkProjectPlacement(t *testing.T, env projectTestEnv) {
@@ -269,6 +280,7 @@ func TestTrustWaitsForClaudeCodesLock(t *testing.T) {
 	oldHome := home
 	home = t.TempDir()
 	t.Cleanup(func() { home = oldHome })
+	withConfig(t, "claude", "tab")
 	writeNote(t, home, ".claude.json", `{"projects": {}}`)
 	writeNote(t, home, ".codex/config.toml", "")
 	writeNote(t, home, ".gemini/antigravity-cli/settings.json", `{}`)

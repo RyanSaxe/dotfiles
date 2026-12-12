@@ -7,10 +7,8 @@ package main
 import (
 	"cmp"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -18,9 +16,10 @@ import (
 	"sync"
 	"text/tabwriter"
 	"time"
-	"workspace/layout"
-	"workspace/mux"
 
+	"github.com/RyanSaxe/rex-workspace/layout"
+	mux "github.com/RyanSaxe/rex-workspace/rex"
+	wt "github.com/RyanSaxe/rex-workspace/worktree"
 	"github.com/mattn/go-isatty"
 )
 
@@ -102,36 +101,34 @@ type start struct {
 }
 
 // open shows dir's place, making it from the layout when there is none.
-// Outside Rex there is no terminal to make one in, so it fails when
-// the caller needs the place, and prints the folder otherwise.
-func open(b mux.Backend, dir string, s start, needsPlace bool) error {
+func open(b mux.Backend, dir string, s start) error {
 	snap, err := b.Snapshot()
 	if err != nil {
 		return err
 	}
-	place, found, err := findOrOpenPlace(b, snap, dir, s, needsPlace)
+	place, err := findOrOpenPlace(b, snap, dir, s)
 	if err != nil {
 		return err
 	}
-	if !found || (!interactive && !s.show) {
+	if !interactive && !s.show {
 		fmt.Println(dir)
 		return nil
 	}
-	return b.Show(place)
+	if err := b.Show(place); err != nil {
+		if mux.IsNoClientError(err) {
+			fmt.Println(dir)
+			return nil
+		}
+		return err
+	}
+	return nil
 }
 
-func findOrOpenPlace(b mux.Backend, snap mux.Snapshot, dir string, s start, needsPlace bool) (mux.Place, bool, error) {
+func findOrOpenPlace(b mux.Backend, snap mux.Snapshot, dir string, s start) (mux.Place, error) {
 	if place, found := snap.Find(labelFor(dir)); found {
-		return place, true, nil
+		return place, nil
 	}
-	if !b.Inside() {
-		if needsPlace {
-			return mux.Place{}, false, errors.New("there is no terminal to open a session in, so run this inside Rex")
-		}
-		return mux.Place{}, false, nil
-	}
-	place, err := openNewPlace(b, snap, dir, s)
-	return place, err == nil, err
+	return openNewPlace(b, snap, dir, s)
 }
 
 func openNewPlace(b mux.Backend, snap mux.Snapshot, dir string, s start) (mux.Place, error) {
@@ -164,9 +161,6 @@ func openNewPlace(b mux.Backend, snap mux.Snapshot, dir string, s start) (mux.Pl
 // place of a layout. A person who runs it goes to the tab, and an agent's
 // run leaves what the user sees alone.
 func runInTab(b mux.Backend, dir string, command []string) error {
-	if !b.Inside() {
-		return errors.New("there is no terminal to open a tab in, so run this inside Rex")
-	}
 	snap, err := b.Snapshot()
 	if err != nil {
 		return err
@@ -184,7 +178,10 @@ func runInTab(b mux.Backend, dir string, command []string) error {
 	if err != nil || !interactive {
 		return err
 	}
-	return b.Show(place)
+	if err := b.Show(place); err != nil && !mux.IsNoClientError(err) {
+		return err
+	}
+	return nil
 }
 
 // makePlace makes dir's place with panes in it. As a tab, a worktree is a
@@ -272,7 +269,7 @@ func newWorktree(b mux.Backend, from, name, base string, s start) error {
 		_, _ = git(main, "branch", "-D", name)
 		return err
 	}
-	return open(b, dir, s, false)
+	return open(b, dir, s)
 }
 
 // pullRequest opens a pull request's worktree as s says, and its layout can
@@ -295,7 +292,7 @@ func pullRequest(b mux.Backend, from, number string, s start) (string, error) {
 	// git lets a branch live in one worktree, so a pull request already
 	// checked out somewhere opens there.
 	if dir := checkedOut(main, branch); dir != "" {
-		return dir, open(b, dir, s, false)
+		return dir, open(b, dir, s)
 	}
 	dir := filepath.Join(worktreeRoot, filepath.Base(main), "pr-"+number)
 	if _, err := git(main, "worktree", "add", "--detach", dir); err != nil {
@@ -310,20 +307,14 @@ func pullRequest(b mux.Backend, from, number string, s start) (string, error) {
 		_, _ = git(main, "worktree", "remove", "--force", dir)
 		return "", err
 	}
-	return dir, open(b, dir, s, false)
+	return dir, open(b, dir, s)
 }
 
 // copyIgnored gives a new worktree the main checkout's ignored files, such
 // as .env and .byor.
 func copyIgnored(main, dir string) error {
-	files, err := exec.Command("git", "-C", main, "ls-files", "--others", "--ignored", "--exclude-standard", "-z").Output() //nolint:gosec // invokes git on local main checkout
-	if err != nil {
-		return fmt.Errorf("listing ignored files: %w", err)
-	}
-	rsync := exec.Command("rsync", "-a", "--from0", "--files-from=-", "--", main+"/", dir+"/") //nolint:gosec // invokes rsync between local git worktrees
-	rsync.Stdin = strings.NewReader(string(files))
-	if out, err := rsync.CombinedOutput(); err != nil {
-		return fmt.Errorf("copying ignored files: %s", out)
+	if err := wt.CopyIgnored(main, dir); err != nil {
+		return err
 	}
 	if _, err := os.Stat(filepath.Join(dir, ".byor")); err == nil {
 		if _, err := runIn(dir, "byor", "sync"); err != nil {
@@ -364,22 +355,8 @@ func remove(b mux.Backend, name string, force bool) error {
 	return branchErr
 }
 
-// deleteBranch deletes a branch git calls merged. A squash merge leaves
-// commits git can't find on the base, so a branch git refuses also goes when
-// GitHub says its pull request merged. force deletes it either way.
 func deleteBranch(main, branch string, force bool) error {
-	if force {
-		_, err := git(main, "branch", "-D", branch)
-		return err
-	}
-	if _, err := git(main, "branch", "-d", branch); err == nil {
-		return nil
-	}
-	if state, _ := runIn(main, "gh", "pr", "view", branch, "--json", "state", "--jq", ".state"); state != "MERGED" {
-		return fmt.Errorf("kept the branch %s: git doesn't call it merged, and GitHub shows no merged pull request for it", branch)
-	}
-	_, err := git(main, "branch", "-D", branch)
-	return err
+	return wt.DeleteBranch(main, branch, force)
 }
 
 type worktree struct {
@@ -513,48 +490,12 @@ func currentProject() string {
 	return filepath.Base(main)
 }
 
-// mainCheckout is the repository's first working tree, the one its
-// worktrees copy ignored files from and are named after.
-func mainCheckout(dir string) (string, error) {
-	common, err := git(dir, "rev-parse", "--path-format=absolute", "--git-common-dir")
-	return filepath.Dir(common), err
-}
+func mainCheckout(dir string) (string, error) { return wt.MainCheckout(dir) }
 
-func checkedOut(repo, branch string) string {
-	out, _ := git(repo, "worktree", "list", "--porcelain")
-	var dir string
-	for line := range strings.SplitSeq(out, "\n") {
-		if d, ok := strings.CutPrefix(line, "worktree "); ok {
-			dir = d
-		} else if line == "branch refs/heads/"+branch {
-			return dir
-		}
-	}
-	return ""
-}
+func checkedOut(repo, branch string) string { return wt.CheckedOut(repo, branch) }
 
-// lastCommit is when the folder's last commit was made, and its subject.
-func lastCommit(dir string) (time.Time, string) {
-	out, _ := git(dir, "log", "-1", "--format=%cI%x00%s")
-	at, subject, _ := strings.Cut(out, "\x00")
-	t, _ := time.Parse(time.RFC3339, at)
-	return t, subject
-}
+func lastCommit(dir string) (time.Time, string) { return wt.LastCommit(dir) }
 
-func git(dir string, args ...string) (string, error) {
-	return runIn("", "git", append([]string{"-C", dir}, args...)...)
-}
+func git(dir string, args ...string) (string, error) { return wt.Git(dir, args...) }
 
-// runIn runs a program in dir and returns its trimmed output. A failure
-// reads as what the program printed to stderr.
-func runIn(dir, name string, args ...string) (string, error) {
-	cmd := exec.Command(name, args...) //nolint:gosec // callers invoke fixed local CLI binaries (git, gh, rex, etc.)
-	cmd.Dir = dir
-	var stderr strings.Builder
-	cmd.Stderr = &stderr
-	out, err := cmd.Output()
-	if msg := strings.TrimSpace(stderr.String()); err != nil && msg != "" {
-		err = fmt.Errorf("%s: %s", name, msg)
-	}
-	return strings.TrimSpace(string(out)), err
-}
+func runIn(dir, name string, args ...string) (string, error) { return wt.RunIn(dir, name, args...) }

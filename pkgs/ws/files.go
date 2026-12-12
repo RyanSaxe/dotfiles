@@ -5,8 +5,9 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"workspace/mux"
-	"workspace/popup"
+
+	"github.com/RyanSaxe/rex-workspace/popup"
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -91,7 +92,7 @@ func openFile(b mux.Backend, dir, file string) error {
 		return err
 	}
 	if !found {
-		return open(b, dir, start{layout: "file", file: file}, true)
+		return open(b, dir, start{layout: "file", file: file})
 	}
 	return showTab(b, p, dir, "nvim", file)
 }

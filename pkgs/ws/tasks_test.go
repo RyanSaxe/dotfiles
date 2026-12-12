@@ -7,10 +7,11 @@ import (
 	"strings"
 	"testing"
 	"time"
-	"workspace/kitty"
-	"workspace/layout"
-	"workspace/mux"
-	"workspace/popup"
+
+	"github.com/RyanSaxe/rex-workspace/kitty"
+	"github.com/RyanSaxe/rex-workspace/layout"
+	"github.com/RyanSaxe/rex-workspace/popup"
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 )
 
 // now is Monday 2026-11-09.

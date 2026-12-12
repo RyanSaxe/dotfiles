@@ -1,14 +1,16 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
-	"workspace/layout"
-	"workspace/mux"
+
+	"github.com/RyanSaxe/rex-workspace/layout"
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 )
 
 // onPath puts a script named name first on PATH.
@@ -187,7 +189,6 @@ func (m made) String() string {
 }
 
 func (r *recorder) Snapshot() (mux.Snapshot, error) { return r.snapshot, nil }
-func (r *recorder) Inside() bool                    { return true }
 func (r *recorder) Create(label, dir string, panes []layout.Pane) (mux.Place, error) {
 	r.made = append(r.made, made{label: label, dir: dir, panes: panes})
 	return mux.Place{Label: label, Session: "session:" + label, Whole: true}, nil
@@ -454,7 +455,14 @@ func TestAFailedNewWorktreeLeavesNothingBehind(t *testing.T) {
 	withConfig(t, "claude", "tab")
 	failsToStart("fix-login", start{layout: "agent", agent: "opus"})
 	failsToStart("taken", start{layout: "agent"})
-	onPath(t, "rsync", "exit 1")
+	if err := os.WriteFile(filepath.Join(repo, ".gitignore"), []byte(".env\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	unreadable := filepath.Join(repo, ".env")
+	if err := os.WriteFile(unreadable, []byte("SECRET=1\n"), 0o000); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(unreadable, 0o600) })
 	failsToStart("no-copy", start{layout: "agent"})
 }
 
@@ -466,6 +474,14 @@ func TestAFailedPullRequestCopyRemovesItsWorktree(t *testing.T) {
 	clearGitHookEnv(t)
 	repo := t.TempDir()
 	initBaseRepo(t, repo, []string{"branch", "feature"}) // the pull request's branch, already local
+	if err := os.WriteFile(filepath.Join(repo, ".gitignore"), []byte(".env\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	unreadable := filepath.Join(repo, ".env")
+	if err := os.WriteFile(unreadable, []byte("SECRET=1\n"), 0o000); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(unreadable, 0o600) })
 	oldRoot := worktreeRoot
 	worktreeRoot = t.TempDir()
 	t.Cleanup(func() { worktreeRoot = oldRoot })
@@ -473,7 +489,6 @@ func TestAFailedPullRequestCopyRemovesItsWorktree(t *testing.T) {
 view) echo "feature https://github.com/o/r/pull/7";;
 checkout) git checkout -q feature;;
 esac`)
-	onPath(t, "rsync", "exit 1")
 	withConfig(t, "claude", "tab")
 	if _, err := pullRequest(nil, repo, "7", start{layout: "review"}); err == nil {
 		t.Error("ws pr 7 succeeded")
@@ -483,5 +498,74 @@ esac`)
 	}
 	if _, err := git(repo, "rev-parse", "--verify", "-q", "refs/heads/feature"); err != nil {
 		t.Error("ws pr 7 deleted the branch feature")
+	}
+}
+
+type deadServerBackend struct{ recorder }
+
+func (deadServerBackend) Snapshot() (mux.Snapshot, error) {
+	return mux.Snapshot{}, errors.New("no Rex server is running")
+}
+
+func TestFailsClearlyWithoutRunningRexServer(t *testing.T) {
+	requireTools(t, "git")
+	clearGitHookEnv(t)
+	repo := t.TempDir()
+	initBaseRepo(t, repo)
+	t.Chdir(repo)
+	oldRoot, oldInteractive := worktreeRoot, interactive
+	worktreeRoot, interactive = t.TempDir(), false
+	t.Cleanup(func() { worktreeRoot, interactive = oldRoot, oldInteractive })
+	withConfig(t, "claude", "tab")
+	dead := func(string) mux.Backend { return &deadServerBackend{} }
+	parent := t.TempDir()
+
+	for _, tc := range []struct {
+		cmd  string
+		args []string
+	}{
+		{"new", []string{"offline-wt"}},
+		{"project", []string{"offline-proj", "--in", parent}},
+		{"open", []string{repo}},
+		{"tab", []string{repo, "--", "echo", "hi"}},
+	} {
+		err := run(tc.cmd, tc.args, dead)
+		if err == nil || !strings.Contains(err.Error(), "no Rex server is running") {
+			t.Errorf("ws %s without Rex server error = %v, want 'no Rex server is running'", tc.cmd, err)
+		}
+	}
+	for _, leftover := range []string{
+		filepath.Join(worktreeRoot, filepath.Base(repo), "offline-wt"),
+		filepath.Join(parent, "offline-proj"),
+	} {
+		if _, err := os.Stat(leftover); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("left %s behind when Rex server was down: %v", leftover, err)
+		}
+	}
+}
+
+func TestPickHelpAndNonTTYGuard(t *testing.T) {
+	// `ws pick go --help` prints ws pick help and exits 0.
+	if err := run("pick", []string{"go", "--help"}, func(string) mux.Backend { return &recorder{} }); err != nil {
+		t.Errorf("ws pick go --help returned error: %v", err)
+	}
+
+	// Non-TTY `ws pick go` fails cleanly instead of hanging.
+	oldInteractive := interactive
+	interactive = false
+	t.Cleanup(func() { interactive = oldInteractive })
+	if err := run("pick", []string{"go"}, func(string) mux.Backend { return &recorder{} }); err == nil || !strings.Contains(err.Error(), "interactive terminal") {
+		t.Errorf("non-TTY ws pick go = %v, want interactive terminal error", err)
+	}
+
+	// `ws new`, `ws pr`, and `ws agent` help list all 5 agents.
+	for _, name := range []string{"new", "pr", "agent"} {
+		i := slices.IndexFunc(commands, func(c command) bool { return c.name == name })
+		help := commands[i].help()
+		for _, agent := range []string{"claude", "codex", "agy", "pi", "copilot"} {
+			if !strings.Contains(help, agent) {
+				t.Errorf("ws %s --help missing agent %q", name, agent)
+			}
+		}
 	}
 }

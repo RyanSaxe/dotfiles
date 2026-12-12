@@ -21,6 +21,12 @@ lib.mkMerge [
       agent = cfg.ws.agent;
       open_as = cfg.ws.openAs;
     };
+    # Keep standalone rws aligned with ws defaults and Catppuccin-themed bat previews.
+    xdg.configFile."rws/config.toml".source = (pkgs.formats.toml { }).generate "rws-config.toml" {
+      agent = cfg.ws.agent;
+      open_as = cfg.ws.openAs;
+      file_preview = "bat --color=always --style=numbers --line-range=:500 {file}";
+    };
   })
 
   (lib.mkIf (has "gui" && pkgs.stdenv.hostPlatform.isDarwin) {

@@ -10,8 +10,9 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
-	"workspace/mux"
-	"workspace/popup"
+
+	"github.com/RyanSaxe/rex-workspace/popup"
+	mux "github.com/RyanSaxe/rex-workspace/rex"
 )
 
 // A key is one line of a key list: the keys, what they do, and where the
