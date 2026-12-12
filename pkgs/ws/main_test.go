@@ -543,3 +543,29 @@ func TestFailsClearlyWithoutRunningRexServer(t *testing.T) {
 		}
 	}
 }
+
+func TestPickHelpAndNonTTYGuard(t *testing.T) {
+	// `ws pick go --help` prints ws pick help and exits 0.
+	if err := run("pick", []string{"go", "--help"}, func(string) mux.Backend { return &recorder{} }); err != nil {
+		t.Errorf("ws pick go --help returned error: %v", err)
+	}
+
+	// Non-TTY `ws pick go` fails cleanly instead of hanging.
+	oldInteractive := interactive
+	interactive = false
+	t.Cleanup(func() { interactive = oldInteractive })
+	if err := run("pick", []string{"go"}, func(string) mux.Backend { return &recorder{} }); err == nil || !strings.Contains(err.Error(), "interactive terminal") {
+		t.Errorf("non-TTY ws pick go = %v, want interactive terminal error", err)
+	}
+
+	// `ws new`, `ws pr`, and `ws agent` help list all 5 agents.
+	for _, name := range []string{"new", "pr", "agent"} {
+		i := slices.IndexFunc(commands, func(c command) bool { return c.name == name })
+		help := commands[i].help()
+		for _, agent := range []string{"claude", "codex", "agy", "pi", "copilot"} {
+			if !strings.Contains(help, agent) {
+				t.Errorf("ws %s --help missing agent %q", name, agent)
+			}
+		}
+	}
+}

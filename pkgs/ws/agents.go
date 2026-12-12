@@ -1,3 +1,4 @@
+// Agents tab row formatting for the ws go popup.
 package main
 
 import (
@@ -20,8 +21,9 @@ func agentRows(s mux.Snapshot) []popup.Row {
 		if app == "claude-code" {
 			app = "" // nearly every agent is, so only the others say
 		}
-		detail := strings.Join(slices.DeleteFunc([]string{p.Label, tilde(p.Folder), app}, func(s string) bool { return s == "" }), " · ")
-		rows[i] = popup.Row{ID: p.ID, Title: cmp.Or(p.Title, p.Label), Detail: detail, Qualifier: relAge(p.Updated), Tag: statusTag(p.Status), Data: p}
+		placeLabel := cmp.Or(p.TabName, p.Label)
+		detail := strings.Join(slices.DeleteFunc([]string{placeLabel, tilde(p.Folder), app}, func(s string) bool { return s == "" }), " · ")
+		rows[i] = popup.Row{ID: p.ID, Title: cmp.Or(p.Title, placeLabel), Detail: detail, Qualifier: relAge(p.Updated), Tag: statusTag(p.Status), Data: p}
 	}
 	return rows
 }

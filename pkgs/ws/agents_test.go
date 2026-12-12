@@ -93,3 +93,30 @@ esac`)
 		t.Errorf("rex calls missing %q:\n%s", want, raw)
 	}
 }
+
+func TestPickAgentsUsesWorktreeTabLabel(t *testing.T) {
+	oldState := stateDir
+	stateDir = t.TempDir()
+	t.Cleanup(func() { stateDir = oldState })
+	snap := mux.Snapshot{
+		Sessions: []mux.Session{{ID: "s:1", Label: "repos/demo-app"}},
+		Panes: []mux.Pane{
+			{Session: "s:1", Label: "repos/demo-app", Tab: "w:1", TabName: "demo-app/feat-osc", ID: "b:1", Folder: filepath.Join(home, "worktrees", "demo-app", "feat-osc"), App: "claude", Status: mux.Working},
+			{Session: "s:1", Label: "repos/demo-app", Tab: "w:2", TabName: "demo-app/fix-bug", ID: "b:2", Folder: filepath.Join(home, "worktrees", "demo-app", "fix-bug"), App: "codex", Status: mux.Idle},
+		},
+	}
+	items, err := agentPickItems(&recorder{snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 2 || items[0].Title != "demo-app/feat-osc" || items[1].Title != "demo-app/fix-bug" {
+		t.Errorf("agentPickItems titles = %+v, want demo-app/feat-osc and demo-app/fix-bug", items)
+	}
+	if !strings.Contains(items[0].Subtitle, "demo-app/feat-osc") {
+		t.Errorf("item 0 subtitle = %q, want demo-app/feat-osc", items[0].Subtitle)
+	}
+	rows := agentRows(snap)
+	if len(rows) != 2 || rows[0].Title != "demo-app/feat-osc" || !strings.Contains(rows[0].Detail, "demo-app/feat-osc") {
+		t.Errorf("agentRows = %+v, want demo-app/feat-osc", rows)
+	}
+}
