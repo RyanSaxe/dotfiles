@@ -20,7 +20,8 @@ ai-harness/
 ├── AGENTS.md         global instructions
 ├── references/       what AGENTS.md says to read before writing code
 │                     or tests, or checking work
-├── skills/           Agent Skills: worktrees, wiki, project-setup and repo-docs
+├── skills/           local Agent Skills: worktrees and project-setup
+│                     (verify, ship, repo-docs and wiki come from RyanSaxe/skills)
 ├── tools/            notify-pushover.zsh, the agents' push hook,
 │                     link-agent-skills.sh, which shares Codex's skills
 │                     with Claude Code and Antigravity CLI, and
@@ -35,7 +36,7 @@ ai-harness/
 | `~/.claude/CLAUDE.md`                              | An import of `AGENTS.md`                            |
 | `~/.gemini/config/AGENTS.md`                       | A link to `AGENTS.md`                               |
 | `developer_instructions` in `~/.codex/config.toml` | The text of `AGENTS.md`, copied at each home switch |
-| `~/.claude/skills/NAME`, `~/.gemini/config/skills/NAME`, `~/.agents/skills/NAME` | Links to each skill in `skills/` |
+| `~/.claude/skills/NAME`, `~/.gemini/config/skills/NAME`, `~/.agents/skills/NAME` | Links to each skill in `skills/` and `RyanSaxe/skills` |
 | `~/.claude/agents/NAME.md`, `~/.gemini/config/agents/NAME.md` | Agents converted from `~/.codex/agents` |
 | `~/.claude/statusline.js`, `~/.gemini/antigravity-cli/statusline.js` | Links to `statusline.js` |
 | `~/.gemini/config/hooks.json`                      | Merged Pushover and `pair` hooks for Antigravity CLI |
