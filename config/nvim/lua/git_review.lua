@@ -206,15 +206,15 @@ end
 ---@param context GitReviewContext
 ---@param callback fun(path: string?)
 local function create_worktree(root, context, callback)
-  if vim.fn.executable("ws") == 0 then
-    notify("ws is required to open a PR from the main checkout", vim.log.levels.ERROR)
+  if vim.fn.executable("rws") == 0 then
+    notify("rws is required to open a PR from the main checkout", vim.log.levels.ERROR)
     callback()
     return
   end
 
-  -- ws makes ~/worktrees/PROJECT/pr-N, or reuses the worktree that already
+  -- rws makes ~/worktrees/PROJECT/pr-N, or reuses the worktree that already
   -- has the branch, and opens its session without switching to it.
-  local command = { "ws", "pr", tostring(context.number) }
+  local command = { "rws", "pr", tostring(context.number) }
 
   ---@param result vim.SystemCompleted
   vim.system(command, { cwd = root, text = true }, function(result)

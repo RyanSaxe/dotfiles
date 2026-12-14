@@ -1,3 +1,4 @@
+// AeroSpace focus jumps for Rex (agent, reviews, tasks) and seen-state helpers.
 package main
 
 import (
@@ -87,7 +88,7 @@ func focusRex(what, shown string) error {
 	if err != nil {
 		return err
 	}
-	_, err = runIn("", "rex", "-C", client, "do", "-s", session, "-b", block, "ws_pick", "name="+what)
+	_, err = runIn("", "rex", "-C", client, "do", "-s", session, "-b", block, "rws_pick", "name="+what)
 	return err
 }
 

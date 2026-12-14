@@ -1,8 +1,10 @@
-# ws
+# rws & rws-dots
 
-`ws` opens folders, worktrees and pull requests in Rex sessions and tabs, and
-renders fuzzy popups for switching, diffs, GitHub reviews and vault tasks. Run
-`ws --help` for all commands or `ws COMMAND --help` for flags and examples.
+Workspace commands (`open`, `tab`, `new`, `pr`, `ls`, `rm`, `agents`, `send`,
+`gc`, and `pick go/worktrees/sessions/agents/files/keys`) come from
+[`rws`](https://github.com/RyanSaxe/rex-workspace). Personal macOS workflow
+extensions (`pick reviews/tasks/inbox/theme`, `attention --watch`,
+`focus agent|reviews|tasks`, and `project`) live in `rws-dots`.
 
 ## Commands
 
@@ -259,8 +261,8 @@ one **Tasks** tab lists all open tasks. Inside a repo with an `origin` remote
 If the host file sets no `vault`, `$VAULT_DIR` is unset, the Tasks tab reports
 no vault and sketchybar's `T` stays off.
 
-## What ws keeps
+## What rws-dots keeps
 
-`ws` queries git, Rex and `gh` live. Its own state lives under
-`~/.local/state/ws`; see
-[pkgs/ws/AGENTS.md](../pkgs/ws/AGENTS.md#what-ws-keeps).
+`rws` and `rws-dots` query git, Rex, and `gh` live. `rws-dots` keeps its own
+state under `~/.local/state/ws`; see
+[pkgs/rws-dots/AGENTS.md](../pkgs/rws-dots/AGENTS.md#state).

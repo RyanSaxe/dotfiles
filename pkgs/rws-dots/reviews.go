@@ -1,3 +1,4 @@
+// GitHub Reviews popup tabs and PR review actions delegating to rws.
 package main
 
 import (
@@ -294,33 +295,26 @@ func browse(it item) error {
 	return err
 }
 
-// prWorktree opens the pull request's worktree with layout and returns it.
-func prWorktree(b mux.Backend, it item, layout string) (string, error) {
+// prWorktree opens the pull request's worktree via rws with layout.
+func prWorktree(_ mux.Backend, it item, layout string) (string, error) {
 	dir := checkoutOf(it.Repo)
 	if dir == "" {
 		return "", fmt.Errorf("no local checkout of %s under your home folder", it.Repo)
 	}
-	return pullRequest(b, dir, strconv.Itoa(it.Number), start{layout: layout})
+	_, err := runIn(dir, "rws", "pr", strconv.Itoa(it.Number), "--layout", layout)
+	return dir, err
 }
 
-// reviewAgent opens the default agent in a new tab of the pull request's
-// place, starting the place first when there's none, with a short review
-// prompt.
-func reviewAgent(b mux.Backend, it item) error {
-	dir, err := prWorktree(b, it, "review")
-	if err != nil {
-		return err
-	}
-	p, found, err := mux.Find(b, labelFor(dir))
-	if err != nil || !found {
-		return cmp.Or(err, fmt.Errorf("no session or tab for %s", dir))
-	}
-	agent, err := agentCommand("", nil)
-	if err != nil {
-		return err
+// reviewAgent opens the pull request's worktree via rws with a short review
+// prompt for the configured default agent.
+func reviewAgent(_ mux.Backend, it item) error {
+	dir := checkoutOf(it.Repo)
+	if dir == "" {
+		return fmt.Errorf("no local checkout of %s under your home folder", it.Repo)
 	}
 	prompt := fmt.Sprintf("Review pull request %s. Read its description and its diff with gh, then list what should change before it merges, most important first.", it.URL)
-	return showTab(b, p, dir, append(agent, agentPrompt(agent[0], prompt)...)...)
+	_, err := runIn(dir, "rws", "pr", strconv.Itoa(it.Number), "--prompt", prompt)
+	return err
 }
 
 // signedImage is an attachment's link in a pull request's HTML: signed, so

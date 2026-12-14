@@ -263,7 +263,6 @@ func TestEnterOnATaskOpensItsProjectsPlace(t *testing.T) {
 	oldHome, oldInteractive := home, interactive
 	home, interactive = t.TempDir(), false
 	t.Cleanup(func() { home, interactive = oldHome, oldInteractive })
-	withConfig(t, "claude", "tab")
 	makeTaskCheckout(t, "old", now.Add(-time.Hour))
 	latest := makeTaskCheckout(t, "new", now)
 	vault := filepath.Join(home, "vault")

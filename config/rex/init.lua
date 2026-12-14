@@ -1,6 +1,6 @@
 -- Rex configuration: Rex's default keys, terminal navigation and split keys,
--- and popups plus native command-palette actions for `ws`. Font and padding
--- are app settings, not Lua.
+-- and popups plus native command-palette actions for `rws` and `rws-dots`.
+-- Font and padding are app settings, not Lua.
 --
 -- Rex's Dark Mode and Light Mode themes come from theme/apps/terminal.nix,
 -- written to Rex's preferences by modules/home/rex.nix.
@@ -79,18 +79,20 @@ local function program_takes_keys(block_id)
   return foreground ~= nil and EDITORS[foreground.name] == true or in_float(block_id)
 end
 
--- `ws pick` switches the app itself, so it gets the client to switch. A
--- popup starts in the folder of the pane it opens from, which is what makes
--- a popup's project the one you're in. A ws key pressed in a ws popup
--- replaces that popup instead of stacking another over it, and the new one
--- starts in the folder the old one was in.
+local DOTS_POPUPS = { reviews = true, tasks = true, inbox = true, theme = true }
+
+-- `rws pick` (and personal `rws-dots pick` for Reviews/Tasks/Theme) switches
+-- the app itself, so it gets the client to switch. A popup starts in the
+-- folder of the pane it opens from, and a popup key pressed inside a popup
+-- replaces that popup instead of stacking another over it.
 rex.action({
-  name = "ws_pick",
-  title = "Pick with ws",
+  name = "rws_pick",
+  title = "Pick with rws",
   args = { name = "string" },
   run = function(ctx, args)
-    local label = "ws " .. args.name
-    local command = { "ws", "pick", args.name }
+    local bin = DOTS_POPUPS[args.name] and "rws-dots" or "rws"
+    local label = "rws " .. args.name
+    local command = { bin, "pick", args.name }
     if ctx.client_id ~= nil then
       table.insert(command, "--client")
       table.insert(command, ctx.client_id)
@@ -102,7 +104,7 @@ rex.action({
       layer, shown = float_of(ctx.block_id)
     end
     open_float(label, command, cwd)
-    if layer ~= nil and shown:sub(1, 3) == "ws " then
+    if layer ~= nil and shown:sub(1, 4) == "rws " then
       rex.session.close_layer({ layer_id = layer })
     end
   end,
@@ -110,8 +112,8 @@ rex.action({
 
 -- Rex Server launched by macOS LaunchServices only inherits /usr/bin:/bin, so
 -- rex.exec needs the Nix profile, Homebrew, and Rex's own CLI directory on PATH
--- to find `ws` and the tools (`rex`, `git`, `gh`) that `ws` invokes.
-local function ws_env()
+-- to find `rws` and the tools (`rex`, `git`, `gh`) that it invokes.
+local function rws_env()
   local home = os.getenv("HOME") or ""
   local user = os.getenv("USER") or ""
   local dirs = {}
@@ -133,10 +135,10 @@ local function ws_env()
   return { PATH = table.concat(dirs, ":") }
 end
 
-local WS_ENV = ws_env()
+local RWS_ENV = rws_env()
 
-local function ws_exec(argv, fallback_err)
-  local res, err = rex.exec(argv, { env = WS_ENV })
+local function rws_exec(argv, fallback_err)
+  local res, err = rex.exec(argv, { env = RWS_ENV })
   if res == nil then
     error(err, 0)
   end
@@ -146,8 +148,8 @@ local function ws_exec(argv, fallback_err)
   return res.stdout
 end
 
-local function ws_pick_items(name)
-  local out = ws_exec({ "ws", "pick", name, "--json" }, "ws pick " .. name .. " failed")
+local function rws_pick_items(name)
+  local out = rws_exec({ "rws", "pick", name, "--json" }, "rws pick " .. name .. " failed")
   local items, decode_err = rex.json.decode(out)
   if items == nil then
     error(decode_err, 0)
@@ -170,35 +172,35 @@ local function ui_items(raw)
 end
 
 rex.action({
-  name = "ws_go",
+  name = "rws_go",
   title = "Go to Project…",
   category = "Workspace",
-  keywords = "ws folder repo worktree session",
+  keywords = "rws folder repo worktree session",
   run = function(ctx)
     local dir = rex.ui.pick({
       title = "Go to Project",
       placeholder = "Filter folders…",
-      items = ui_items(ws_pick_items("go")),
+      items = ui_items(rws_pick_items("go")),
     })
     if dir == nil then
       return
     end
-    local argv = { "ws", "open", dir }
+    local argv = { "rws", "open", dir }
     if ctx.client_id ~= nil then
       table.insert(argv, "--client")
       table.insert(argv, ctx.client_id)
     end
-    ws_exec(argv, "ws open failed")
+    rws_exec(argv, "rws open failed")
   end,
 })
 
 rex.action({
-  name = "ws_agents",
+  name = "rws_agents",
   title = "Switch Agent…",
   category = "Workspace",
-  keywords = "ws agent claude codex blocked",
+  keywords = "rws agent claude codex blocked",
   run = function()
-    local raw = ws_pick_items("agents")
+    local raw = rws_pick_items("agents")
     ---@type table<string, table<string, any>>
     local by_id = {}
     for _, item in ipairs(raw) do
@@ -226,13 +228,13 @@ rex.action({
 })
 
 rex.action({
-  name = "ws_popup",
-  title = "Open ws Popup…",
+  name = "rws_popup",
+  title = "Open Workspace Popup…",
   category = "Workspace",
-  keywords = "ws popup reviews tasks worktrees theme keys",
+  keywords = "rws popup reviews tasks worktrees theme keys",
   run = function()
     local name = rex.ui.pick({
-      title = "Open ws Popup",
+      title = "Open Workspace Popup",
       placeholder = "Choose a popup…",
       items = {
         { id = "go", title = "Go (Folders)", icon = "folder" },
@@ -248,7 +250,7 @@ rex.action({
     if name == nil then
       return
     end
-    local _, err = rex.invoke("ws_pick", { name = name })
+    local _, err = rex.invoke("rws_pick", { name = name })
     if err ~= nil then
       error(err, 0)
     end
@@ -298,7 +300,7 @@ rex.bind("alt+h", "client.navigate.back")
 rex.bind("alt+l", "client.navigate.forward")
 rex.bind("alt+g", "client.sidebar.toggle")
 rex.bind("alt+shift+c", "client.theme.change")
-rex.bind("alt+/", "ws_pick", { name = "keys" })
+rex.bind("alt+/", "rws_pick", { name = "keys" })
 
 for key, name in pairs({
   o = "go",
@@ -309,7 +311,7 @@ for key, name in pairs({
   a = "agents",
   c = "theme",
 }) do
-  rex.bind("alt+" .. key, "ws_pick", { name = name })
+  rex.bind("alt+" .. key, "rws_pick", { name = name })
 end
 
 -- Bindings match unshifted keys, so | is shift+\.

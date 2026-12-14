@@ -76,7 +76,7 @@ func setupProjectTestEnv(t *testing.T) projectTestEnv {
 	oldHome := home
 	home = t.TempDir()
 	t.Cleanup(func() { home = oldHome })
-	withConfig(t, "claude", "tab")
+	onPath(t, "rws", "exit 0")
 
 	day := func(d int) time.Time { return time.Date(2026, 11, d, 12, 0, 0, 0, time.UTC) }
 	repoAt(t, filepath.Join(home, "Projects", "a"), "https://github.com/alice/a", day(1))
@@ -280,7 +280,6 @@ func TestTrustWaitsForClaudeCodesLock(t *testing.T) {
 	oldHome := home
 	home = t.TempDir()
 	t.Cleanup(func() { home = oldHome })
-	withConfig(t, "claude", "tab")
 	writeNote(t, home, ".claude.json", `{"projects": {}}`)
 	writeNote(t, home, ".codex/config.toml", "")
 	writeNote(t, home, ".gemini/antigravity-cli/settings.json", `{}`)

@@ -179,34 +179,27 @@ func setupReviewRepo(t *testing.T) string {
 	return realRepo
 }
 
-// Ctrl-T on a pull request opens a review tab using each configured agent's
-// prompt convention: -- for claude and codex, and -i for agy.
-func TestReviewAgentPassesPromptForConfiguredAgent(t *testing.T) {
+// Ctrl-T on a pull request delegates to `rws pr NUMBER --prompt ...` in the
+// repository's local checkout.
+func TestReviewAgentDelegatesToRwsPr(t *testing.T) {
 	requireTools(t, "git")
 	clearGitHookEnv(t)
-	oldHome, oldRoot, oldInteractive := home, worktreeRoot, interactive
-	home, worktreeRoot, interactive = t.TempDir(), t.TempDir(), false
-	t.Cleanup(func() { home, worktreeRoot, interactive = oldHome, oldRoot, oldInteractive })
-	realRepo := setupReviewRepo(t)
-	onPath(t, "gh", "echo feature https://github.com/owner/repo/pull/9")
+	oldHome := home
+	home = t.TempDir()
+	t.Cleanup(func() { home = oldHome })
+	_ = setupReviewRepo(t)
+	logFile := filepath.Join(t.TempDir(), "rws.log")
+	onPath(t, "rws", `printf '%s\n' "$@" > `+logFile)
 	it := item{Number: 9, Repo: "owner/repo", URL: "https://github.com/owner/repo/pull/9"}
-	snap := mux.Snapshot{
-		Sessions: []mux.Session{{ID: "session:repo", Label: "repo"}},
-		Panes:    []mux.Pane{{Session: "session:repo", Label: "repo", ID: "pane", Tab: "tab:1", Focused: true}},
+	if err := reviewAgent(&showRecorder{}, it); err != nil {
+		t.Fatalf("reviewAgent: %v", err)
 	}
-	for agent, wantFlag := range map[string]string{"claude": "--", "agy": "-i"} {
-		withConfig(t, agent, "tab")
-		b := &showRecorder{recorder{snapshot: snap}}
-		if err := reviewAgent(b, it); err != nil {
-			t.Fatalf("%s: %v", agent, err)
-		}
-		if !hasReviewTab(b.tabs, realRepo, agent, wantFlag, it.URL) {
-			t.Errorf("%s opened tabs %q, want [repo %s %s %s <prompt with %s>]", agent, b.tabs, realRepo, agent, wantFlag, it.URL)
-		}
+	data, err := os.ReadFile(logFile) //nolint:gosec // reads test shim log from temp dir
+	if err != nil {
+		t.Fatal(err)
 	}
-}
-
-func hasReviewTab(tabs [][]string, realRepo, agent, wantFlag, url string) bool {
-	return len(tabs) == 1 && len(tabs[0]) == 5 && tabs[0][0] == "repo" && tabs[0][1] == realRepo &&
-		tabs[0][2] == agent && tabs[0][3] == wantFlag && strings.Contains(tabs[0][4], url)
+	got := string(data)
+	if !strings.HasPrefix(got, "pr\n9\n--prompt\n") || !strings.Contains(got, it.URL) {
+		t.Fatalf("rws args = %q, want pr 9 --prompt <text with %s>", got, it.URL)
+	}
 }

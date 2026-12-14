@@ -58,7 +58,7 @@ let
   ];
 
   skills = {
-    worktrees = link "ai-harness/skills/worktrees";
+    rws = "${inputs.rex-workspace}/skills/rws";
     wiki = link "ai-harness/skills/wiki";
     project-setup = link "ai-harness/skills/project-setup";
     repo-docs = link "ai-harness/skills/repo-docs";
@@ -161,7 +161,7 @@ let
     "write_file(${config.home.homeDirectory}/.local/share/uv/python)"
     # IPC and network tools that run outside the sandbox in routine workflows.
     "command(pair)"
-    "command(ws)"
+    "command(rws)"
     "command(rex)"
     "command(gh)"
     "command(git fetch)"

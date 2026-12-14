@@ -14,8 +14,8 @@ let
   # out of the area AeroSpace lays windows out in, at the default display
   # scaling. A Mac without a built-in display has no monitor this matches.
   notch = 32;
-  ws = pkgs.callPackage ../../pkgs/ws { };
-  # rex lives inside Rex Server's app, as in modules/home/ws.nix.
+  rwsDots = pkgs.callPackage ../../pkgs/rws-dots { };
+  # rex lives inside Rex Server's app, as in modules/home/rws.nix.
   rexDir = "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS";
 in
 lib.mkIf (lib.elem "gui" cfg.roles && pkgs.stdenv.hostPlatform.isDarwin) {
@@ -37,12 +37,13 @@ lib.mkIf (lib.elem "gui" cfg.roles && pkgs.stdenv.hostPlatform.isDarwin) {
       exec.env-vars.PATH = "${config.home.profileDirectory}/bin:\${PATH}";
       # Cmd-Alt-A, T and R bring Rex onto the code workspace, then go to
       # the agent that needs you or open the Inbox on its Tasks tabs or on
-      # Needs you. ws switches
+      # Needs you. rws-dots switches
       # to the code workspace itself after checking what had focus, so
       # Cmd-Alt-A from another workspace doesn't treat Rex's background
       # session as already looked at.
       mode.main.binding =
-        lib.mapAttrs (_: what: "exec-and-forget PATH='${rexDir}':$PATH ${ws}/bin/ws focus ${what}")
+        lib.mapAttrs
+          (_: what: "exec-and-forget PATH='${rexDir}':$PATH ${rwsDots}/bin/rws-dots focus ${what}")
           {
             cmd-alt-a = "agent";
             cmd-alt-t = "tasks";

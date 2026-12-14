@@ -1,3 +1,4 @@
+// Personal project placement and cloning helper (rws-dots project).
 package main
 
 import (
@@ -12,11 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/RyanSaxe/rex-workspace/popup"
 	mux "github.com/RyanSaxe/rex-workspace/rex"
-
-	tea "github.com/charmbracelet/bubbletea"
 )
+
+// githubRemote reads owner and name from a GitHub remote's URL, over SSH or
+// HTTPS.
+var githubRemote = regexp.MustCompile(`github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$`)
 
 // A checkout is a repository the walk found: its folder, the GitHub
 // repository its origin names as owner/name, or "" for none, and when git
@@ -207,66 +209,6 @@ func (p project) createDir(dir string) (string, error) {
 	}
 	_, err := git(dir, "init", "-q")
 	return dir, err
-}
-
-// start is how p's session begins: a new project's agent sets it up.
-func (p project) start() start {
-	if p.repo == "" && p.existing == "" {
-		return start{prompt: "Set up this project"}
-	}
-	return start{}
-}
-
-// makeAndOpen makes p in the popup and opens it, as Enter on a folder does.
-func (p project) makeAndOpen(b mux.Backend) tea.Cmd {
-	doing := "making " + p.name + "…"
-	if p.existing != "" {
-		doing = "opening " + tilde(p.existing) + "…"
-	} else if p.repo != "" {
-		doing = "cloning " + p.repo + "…"
-	}
-	return tea.Batch(popup.Say(doing), popup.Do(func() error {
-		dir, err := p.make(b)
-		if err != nil {
-			return err
-		}
-		return open(b, dir, p.start())
-	}, popup.Quit))
-}
-
-// newProject is the Folders tab's Ctrl-T: it asks for a project, and for
-// its folder when ws can't tell where it goes.
-func newProject(b mux.Backend) tea.Cmd {
-	return popup.Ask("new project's name, owner/repo or GitHub URL:", func(answer string) tea.Cmd {
-		cs := checkouts()
-		p, err := planProject(answer, cs)
-		switch {
-		case err != nil:
-			return popup.Say(err.Error())
-		case p.needsFolder():
-			return popup.Push(wherePopup(b, p, folderChoices(cs)))
-		}
-		return p.makeAndOpen(b)
-	})
-}
-
-// wherePopup asks which folder p goes in, among choices.
-func wherePopup(b mux.Backend, p project, choices []string) popup.Popup {
-	return popup.Popup{
-		Noun: "folders", OneLine: true,
-		Tabs: []popup.Tab{{Name: "Where does " + p.name + " go?", Empty: "No folder under ~ holds a repository, so use ws project NAME --in DIR."}},
-		Load: func(int, func([]popup.Row)) ([]popup.Row, error) {
-			rows := make([]popup.Row, len(choices))
-			for i, dir := range choices {
-				rows[i] = popup.Row{ID: dir, Title: tilde(dir), Data: dir}
-			}
-			return rows, nil
-		},
-		Actions: []popup.Action{{Key: "enter", Help: "put it here", Run: func(r popup.Row) tea.Cmd {
-			p.parent = r.Data.(string)
-			return p.makeAndOpen(b)
-		}}},
-	}
 }
 
 // oneOf names dirs as choices, as in "~/a, ~/b or ~/c".
