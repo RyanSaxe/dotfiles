@@ -1,3 +1,5 @@
+// Go popup (Folders, Worktrees, Sessions, Agents) and local repository
+// discovery for ws.
 package main
 
 import (
@@ -90,12 +92,31 @@ func goPopup(b mux.Backend, first int) popup.Popup {
 		Actions: slices.Concat(
 			onTabs([]int{foldersTab, sessionsTab}, placeActions(b)),
 			onTabs([]int{worktreesTab}, worktreeActions(b)),
-			onTabs([]int{agentsTab}, []popup.Action{{Key: "enter", Help: "go", Run: func(r popup.Row) tea.Cmd {
-				p := r.Data.(mux.Pane)
-				return popup.Do(func() error { return b.Focus(p) }, popup.Quit)
-			}}}),
+			onTabs([]int{agentsTab}, agentActions(b)),
 		),
 	}
+}
+
+// agentActions are the keys of the Agents tab: jump to the pane, or send a
+// message inline without leaving the popup.
+func agentActions(b mux.Backend) []popup.Action {
+	actions := []popup.Action{{Key: "enter", Help: "go", Run: func(r popup.Row) tea.Cmd {
+		p := r.Data.(mux.Pane)
+		return popup.Do(func() error { return b.Focus(p) }, popup.Quit)
+	}}}
+	if sender, ok := b.(mux.Sender); ok {
+		actions = append(actions, popup.Action{Key: "ctrl+s", Help: "send", Run: func(r popup.Row) tea.Cmd {
+			p := r.Data.(mux.Pane)
+			label := cmp.Or(p.Title, p.TabName, p.Label, p.ID)
+			return popup.Ask("send to "+label+":", func(text string) tea.Cmd {
+				if strings.TrimSpace(text) == "" {
+					return nil
+				}
+				return popup.Do(func() error { return sender.Send(p, text, false, 0) }, popup.Reload("sent to "+label))
+			})
+		}})
+	}
+	return actions
 }
 
 // placeActions are the keys of Folders and Sessions.

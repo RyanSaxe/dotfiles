@@ -120,51 +120,14 @@ func onTabs(tabs []int, actions []popup.Action) []popup.Action {
 
 // inboxPopup is what waits on you outside the terminal: Reviews' tabs, then
 // the Tasks tabs. It opens on Needs you, or on the first Tasks tab when
-// onTasks is set. Each half keeps its own tabs, rows and keys, numbered from
-// 0, and a row's Data says which half it came from.
+// onTasks is set.
 func inboxPopup(b mux.Backend, term kitty.Terminal, onTasks bool) popup.Popup {
 	reviews, tasks := reviewTabs(b, term), taskTabs(b, term)
-	n := len(reviews.Tabs)
-	of := func(r popup.Row) popup.Popup {
-		if _, ok := r.Data.(task); ok {
-			return tasks
-		}
-		return reviews
-	}
-	p := popup.Popup{
-		Noun: reviews.Noun,
-		Tabs: slices.Concat(reviews.Tabs, tasks.Tabs),
-		Load: func(tab int, show func([]popup.Row)) ([]popup.Row, error) {
-			if tab < n {
-				return reviews.Load(tab, show)
-			}
-			return tasks.Load(tab-n, show)
-		},
-		Fetch: func(r popup.Row) (any, error) { return of(r).Fetch(r) },
-		Head: func(r popup.Row, d any, w int) []string {
-			if head := of(r).Head; head != nil {
-				return head(r, d, w)
-			}
-			return nil
-		},
-		Body:    func(r popup.Row, d any, w int) string { return of(r).Body(r, d, w) },
-		Actions: slices.Concat(tabsFrom(0, n, reviews.Actions), tabsFrom(n, len(tasks.Tabs), tasks.Actions)),
-	}
+	p := popup.Combine(reviews, tasks)
 	if onTasks {
-		p.Start = n
+		p.Start = len(reviews.Tabs)
 	}
 	return p
-}
-
-// tabsFrom makes actions work only on the count tabs from first, which they
-// know as tabs 0 and up, and there only where their own When says.
-func tabsFrom(first, count int, actions []popup.Action) []popup.Action {
-	for i, a := range actions {
-		actions[i].When = func(tab int, r popup.Row) bool {
-			return tab >= first && tab < first+count && (a.When == nil || a.When(tab-first, r))
-		}
-	}
-	return actions
 }
 
 // page runs a pager such as delta in the popup's place, and comes back to
