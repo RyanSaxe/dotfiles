@@ -11,7 +11,7 @@ buildGoModule {
     fileset = lib.fileset.fileFilter (f: f.hasExt "go" || f.name == "go.mod" || f.name == "go.sum") ./.;
   };
 
-  vendorHash = "sha256-0qaAQMXuOVc5lkbRzzWKvQdQlageeHHFPaAKrl0YXHE=";
+  vendorHash = "sha256-kzNxd6XkZPq4s4WzaUjMkLC1rzbzQQ8FvSts6/2Ipvs=";
 
   checkFlags = [ "-v" ];
 
