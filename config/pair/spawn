@@ -1,7 +1,7 @@
 #!/bin/bash
 # pair runs `spawn DIR COMMAND ARG…`, with no shell, to open an agent CLI in
-# a new terminal in DIR. Inside Rex, `ws tab` opens it in a new tab of DIR's
-# place, the tab or session ws opened DIR in, and opens that place first when
+# a new terminal in DIR. Inside Rex, `rws tab` opens it in a new tab of DIR's
+# place, the tab or session rws opened DIR in, and opens that place first when
 # DIR has none. Outside Rex, it opens a new Terminal window. A Rex session
 # that has closed passes to the next choice.
 set -e
@@ -29,7 +29,7 @@ set -- env "${pass[@]}" "$@"
 # Rex 0.1.0-preview.23+ sets REX_BLOCK without REX_SESSION; fall back cleanly.
 rex_target="${REX_SESSION:-$REX_BLOCK}"
 if [ -n "$rex_target" ] && rex --autostart=false session inspect "$rex_target" >/dev/null 2>&1; then
-  exec ws tab "$dir" -- "$@"
+  exec rws tab "$dir" -- "$@"
 fi
 
 # Terminal opens a .command file in a new window and runs it. The file

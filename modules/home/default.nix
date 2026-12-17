@@ -13,7 +13,7 @@
     ./neovim.nix
     ./rex.nix
     ./rex-server.nix
-    ./ws.nix
+    ./rws.nix
     ./agents.nix
     ./secrets.nix
     ./aerospace.nix

@@ -41,7 +41,7 @@ modules/
   darwin/           nix-darwin macOS settings, Homebrew casks and /etc/codex
   codex-managed.nix files Codex's managed hooks read in /etc/codex
 theme/              color meanings, per-app templates and the `theme` script
-pkgs/               ws (Go) and pair package
+pkgs/               rws, rws-dots (personal Rex extensions), and pair packages
 config/             raw program configs symlinked from this checkout
 ai-harness/         agent instructions, references, skills and hooks
 secrets/            secrets.yaml encrypted to the age keys in .sops.yaml

@@ -107,6 +107,23 @@
         "url": "https://pkgs.superlogical.com/rex/nix/preview.tar.gz"
       }
     },
+    "rex-workspace": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797263591,
+        "narHash": "sha256-HAqgEkD5bgSpLa57zZK1iENaAhkHCPsYySKDLO+ySiM=",
+        "owner": "RyanSaxe",
+        "repo": "rex-workspace",
+        "rev": "e36315fe714e0c4fe178adf7e1539ae076371aa8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "RyanSaxe",
+        "ref": "v0.3.0",
+        "repo": "rex-workspace",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "catppuccin-palette": "catppuccin-palette",
@@ -115,6 +132,7 @@
         "nixpkgs": "nixpkgs",
         "pair": "pair",
         "rex": "rex",
+        "rex-workspace": "rex-workspace",
         "skills": "skills",
         "sops-nix": "sops-nix"
       }
