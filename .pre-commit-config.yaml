@@ -85,7 +85,7 @@ repos:
         name: emmylua-check
         entry: >-
           sh -c 'VIMRUNTIME="$(nvim --clean --headless -u NONE +"lua io.write(vim.env.VIMRUNTIME)" +q)"
-          emmylua_check -c .emmyrc.json --severity error config/nvim config/rex pkgs/ws/mux'
+          emmylua_check -c .emmyrc.json --severity error config/nvim config/rex'
         language: system
         files: (\.lua$|^\.emmyrc\.json$)
         pass_filenames: false
@@ -136,11 +136,11 @@ repos:
         language: system
         files: (\.zsh$|\.sh$|^config/zsh/zshrc(\.minimal)?$|^config/sketchybar/sketchybarrc$)
 
-      - id: ws
-        name: golangci-lint and go test (ws)
-        entry: sh -c 'cd pkgs/ws && golangci-lint fmt && golangci-lint run && go test ./...'
+      - id: rws-dots
+        name: golangci-lint and go test (rws-dots)
+        entry: sh -c 'cd pkgs/rws-dots && golangci-lint fmt && golangci-lint run && go test ./...'
         language: system
-        files: ^pkgs/ws/
+        files: ^pkgs/rws-dots/
         pass_filenames: false
 
       - id: prompt

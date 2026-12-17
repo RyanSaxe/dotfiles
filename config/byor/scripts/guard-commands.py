@@ -330,16 +330,18 @@ def check_git(tokens: list[str]) -> str | None:
 
 
 def check_ws(tokens: list[str]) -> str | None:
-    """Allow `ws rm <name>`; block `ws rm -f` / `--force`."""
+    """Allow `rws rm <name>`; block `rws rm -f` / `--force`."""
     if len(tokens) >= MIN_SUBCMD_TOKENS and tokens[1] in {"rm", "remove"}:
         forced = any(
             arg in {"-f", "--force"} or (arg.startswith("-") and not arg.startswith("--") and "f" in arg[1:])
             for arg in tokens[2:]
         )
         if forced:
+            cli = Path(tokens[0]).name
             return (
-                "Blocked forced `ws rm --force`. "
-                "Run `ws rm <name>` without `-f` so dirty or unmerged worktrees are protected, or ask the user first."
+                f"Blocked forced `{cli} rm --force`. "
+                f"Run `{cli} rm <name>` without `-f` so dirty or unmerged worktrees "
+                "are protected, or ask the user first."
             )
     return None
 
@@ -359,7 +361,7 @@ def main() -> int:
             reason = check_rm(cleaned)
         elif cmd == "git":
             reason = check_git(cleaned)
-        elif cmd == "ws":
+        elif cmd in {"rws", "ws"}:
             reason = check_ws(cleaned)
         if reason:
             sys.stderr.write(f"{reason}\n")

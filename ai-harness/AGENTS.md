@@ -81,8 +81,8 @@ review artifact calling out high-risk changes, deviations from prior alignment
 and open questions, and mark the PR ready.
 
 Work in a separate worktree when the change runs alongside other work in the
-same repository, or when the user asks for one, and make it with `ws`, as the
-worktrees skill describes. Otherwise work in the checkout you're in.
+same repository, or when the user asks for one, and make it with `rws`, as the
+`rws` skill describes. Otherwise work in the checkout you're in.
 
 ## Commits, pull requests and docs
 

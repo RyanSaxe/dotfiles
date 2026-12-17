@@ -5,7 +5,6 @@ here applies at their next session.
 
 | Skill                                     | Description                                                                      |
 | ----------------------------------------- | -------------------------------------------------------------------------------- |
-| [`worktrees`](worktrees/SKILL.md)         | Start, watch and remove worktree agents with `ws`, and message them with `pair`. |
 | [`project-setup`](project-setup/SKILL.md) | Set up a repository's tools, checks and docs, or bring one in line.              |
 
 Portable skills (`verify`, `ship`, `repo-docs` and `wiki`) live in
@@ -13,6 +12,7 @@ Portable skills (`verify`, `ship`, `repo-docs` and `wiki`) live in
 `skills` input in `flake.nix` so `home-switch` links them alongside the skills
 here.
 
+The `rws` skill comes directly from the `RyanSaxe/rex-workspace` flake input.
 Most other skills come from a private catalog, which installs them into
 `~/.agents/skills`. Each home switch runs pair's
 `npx skills add RyanSaxe/pair -g` when its skill is missing, and byor and Rex

@@ -27,6 +27,10 @@
       url = "github:RyanSaxe/skills";
       flake = false;
     };
+    rex-workspace = {
+      url = "github:RyanSaxe/rex-workspace/v0.3.0";
+      flake = false;
+    };
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -148,7 +152,8 @@
         }).activationPackage;
 
       packages = nixpkgs.lib.genAttrs systems (system: {
-        ws = (pkgsFor system).callPackage ./pkgs/ws { };
+        rws = (pkgsFor system).callPackage ./pkgs/rws { src = inputs.rex-workspace; };
+        rws-dots = (pkgsFor system).callPackage ./pkgs/rws-dots { };
         pair = (pkgsFor system).callPackage ./pkgs/pair { src = inputs.pair; };
       });
 
