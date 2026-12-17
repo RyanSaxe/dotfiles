@@ -65,23 +65,20 @@ read `$DOTFILES/ai-harness/references/verification.md`.
 ## From task to pull request
 
 ```text
-task ─▶ build ─▶ draft PR (CI green) ─▶ verify-pr ─▶ review artifact ─▶ ready
-                   ▲                        │
-                   └────── fix & gate ◀─────┘
+task ─▶ build ─▶ draft PR (CI green) ─▶ verify ─▶ review artifact ─▶ ready
+                   ▲                      │
+                   └───── fix & gate ◀────┘
 ```
 
 Build the change in small slices, and confirm each slice works through the
-interface people use. Open a draft pull request once the change is together and
-get CI green before deeper verification.
+interface people use. Run the `verify` skill on any local change or branch that
+needs unbiased usage QA, root-cause fixes, deterministic checks, subtractive
+diff review, and exploit-backed security verification.
 
-Verify the draft pull request with the `verify-pr` skill instead of running
-open-ended agent code review against the diff. Use unbiased usage exploration to
-find bugs and UX/DX friction, fix confirmed in-scope defects at their root
-cause, keep unrelated pre-existing fixes out of the branch (splitting small
-clear ones into separate upstream draft PRs when sensible), pass deterministic
-checks and a constrained subtractive diff review on every round, and finish with
-a local review artifact that calls out high-risk changes, deviations from prior
-alignment and any open questions.
+When a change is ready to become a pull request, use the `ship` skill to land
+clean commits, open a draft PR and get CI green, run `verify`, write a local
+review artifact calling out high-risk changes, deviations from prior alignment
+and open questions, and mark the PR ready.
 
 Work in a separate worktree when the change runs alongside other work in the
 same repository, or when the user asks for one, and make it with `ws`, as the
@@ -126,8 +123,20 @@ ones.
 - Before you work in an area, read `$VAULT_DIR/wiki/index.md` for pages on it.
   When something surprises you, search the wiki first with
   `rg -i 'WORDS' "$VAULT_DIR/wiki"`. A page may already explain it.
-- When you learn something worth knowing again, write it there, as the wiki
-  skill describes.
+- When you learn something worth knowing again, write it in `$VAULT_DIR/wiki`,
+  following the `wiki` skill.
+- `$VAULT_DIR/notes/` (and on a computer with a private space,
+  `$VAULT_DIR/private/notes/`) hold the user's own notes. Read them when they
+  help, and never change them.
+- On a computer with `$VAULT_DIR/private/wiki/` (its own git repository, never
+  pushed), put a page in the shared wiki only when every fact comes from a
+  public source you cite, and put everything else in the private wiki. Never
+  link from the shared wiki into the private one.
+- In `$VAULT_DIR`, format each changed page with
+  `uvx rumdl@0.3.2 fmt --config .rumdl.toml <page>` before committing (the
+  commit hook runs `bin/check.py` to enforce formatting, unique page names, and
+  valid links). Commit and push only the shared wiki paths you changed; commit
+  private wiki pages inside `$VAULT_DIR/private/wiki/` without pushing.
 - Your harness's own memory tool is for how to work with the user, and it stays
   with one agent on one computer. The wiki is for what's true about the world,
   and the user and every agent read it.

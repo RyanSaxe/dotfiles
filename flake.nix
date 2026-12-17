@@ -23,6 +23,10 @@
       url = "github:RyanSaxe/pair/develop";
       flake = false;
     };
+    skills = {
+      url = "github:RyanSaxe/skills";
+      flake = false;
+    };
     rex = {
       url = "https://pkgs.superlogical.com/rex/nix/preview.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -6,10 +6,12 @@ here applies at their next session.
 | Skill                                     | Description                                                                      |
 | ----------------------------------------- | -------------------------------------------------------------------------------- |
 | [`worktrees`](worktrees/SKILL.md)         | Start, watch and remove worktree agents with `ws`, and message them with `pair`. |
-| [`wiki`](wiki/SKILL.md)                   | Decide what agents learn is worth a page, and write it.                          |
 | [`project-setup`](project-setup/SKILL.md) | Set up a repository's tools, checks and docs, or bring one in line.              |
-| [`repo-docs`](repo-docs/SKILL.md)         | Write, organize and diagram repository READMEs and `docs/` trees.                |
-| [`verify-pr`](verify-pr/SKILL.md)         | Verify a draft pull request through unbiased usage, triage and constrained review. |
+
+Portable skills (`verify`, `ship`, `repo-docs` and `wiki`) live in
+[`RyanSaxe/skills`](https://github.com/RyanSaxe/skills) and are pinned via the
+`skills` input in `flake.nix` so `home-switch` links them alongside the skills
+here.
 
 Most other skills come from a private catalog, which installs them into
 `~/.agents/skills`. Each home switch runs pair's
