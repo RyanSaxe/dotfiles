@@ -38,7 +38,7 @@ These steps bootstrap `mac` and `linux` from `flake.nix`.
    `-b pre-nix` backs up existing files (such as `~/.zshrc`) as `NAME.pre-nix`.
    `home-switch` also [clones the vault](#the-vault).
 
-Rex, Tailscale and Google Chrome are installed manually (see
+Tailscale and Google Chrome are installed manually (see
 [LATER.md](../LATER.md)). Finish with [By hand](manual.md) for Chrome's theme
 and agent logins.
 

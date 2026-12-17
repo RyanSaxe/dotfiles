@@ -1,7 +1,7 @@
-# Rex installs and updates itself. This links its config from the
-# checkout and writes the settings kept in its macOS preferences, which
-# the switch owns: a change made in Rex's settings window lasts until the
-# next switch.
+# On macOS, Homebrew installs Rex (modules/darwin/homebrew.nix) and Sparkle
+# updates it. This links its config from the checkout and writes the settings
+# kept in its macOS preferences, which the switch owns: a change made in Rex's
+# settings window lasts until the next switch.
 {
   config,
   lib,
