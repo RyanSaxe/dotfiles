@@ -28,7 +28,7 @@
       flake = false;
     };
     rex-workspace = {
-      url = "github:RyanSaxe/rex-workspace/v0.3.0";
+      url = "github:RyanSaxe/rex-workspace/v0.3.1";
       flake = false;
     };
     rex = {

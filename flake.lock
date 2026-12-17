@@ -110,16 +110,16 @@
     "rex-workspace": {
       "flake": false,
       "locked": {
-        "lastModified": 1797263591,
-        "narHash": "sha256-HAqgEkD5bgSpLa57zZK1iENaAhkHCPsYySKDLO+ySiM=",
+        "lastModified": 1797530311,
+        "narHash": "sha256-gIvD/lq4fdKsXaj2yqXWt5WyPePPUkA4xH2RoTw7pd4=",
         "owner": "RyanSaxe",
         "repo": "rex-workspace",
-        "rev": "e36315fe714e0c4fe178adf7e1539ae076371aa8",
+        "rev": "d4a6cf93cefa52c879559e525b098ec0faf8fa3f",
         "type": "github"
       },
       "original": {
         "owner": "RyanSaxe",
-        "ref": "v0.3.0",
+        "ref": "v0.3.1",
         "repo": "rex-workspace",
         "type": "github"
       }
