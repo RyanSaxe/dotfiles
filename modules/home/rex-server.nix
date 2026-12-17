@@ -3,6 +3,7 @@
 {
   config,
   lib,
+  pkgs,
   inputs,
   ...
 }:
@@ -12,20 +13,23 @@ in
 {
   imports = [ inputs.rex.homeManagerModules.default ];
 
-  config = lib.mkIf (lib.elem "rex-server" cfg.roles) {
-    services.rex = {
-      enable = true;
-      tailscale = {
-        enable = cfg.rex.tailscale;
-        hostname = cfg.host;
-      };
-    };
+  config =
+    lib.mkIf
+      (pkgs.stdenv.hostPlatform.isLinux && (lib.elem "base" cfg.roles || lib.elem "rex-server" cfg.roles))
+      {
+        services.rex = {
+          enable = true;
+          tailscale = {
+            enable = cfg.rex.tailscale;
+            hostname = cfg.host;
+          };
+        };
 
-    # Rex adds its ssh guard to ~/.ssh/config, which Home Manager writes
-    # only with this on. The guard is what lets Rex fall back to ssh.
-    programs.ssh = {
-      enable = true;
-      enableDefaultConfig = false;
-    };
-  };
+        # Rex adds its ssh guard to ~/.ssh/config, which Home Manager writes
+        # only with this on. The guard is what lets Rex fall back to ssh.
+        programs.ssh = {
+          enable = true;
+          enableDefaultConfig = false;
+        };
+      };
 }

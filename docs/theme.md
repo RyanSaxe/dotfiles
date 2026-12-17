@@ -19,9 +19,9 @@ into one app's config files. Every `home-switch` renders both modes into
 `~/.config/theme/dark` and `~/.config/theme/light`, and `theme` flips the
 symlinks in `~/.config/theme` to the active mode.
 
-Apps that keep colors in memory (`tmux`, Ghostty, sketchybar and Claude Code)
-are reloaded by `theme/theme.sh`. Hosts without the `personal` role skip theme
-files for Claude Code, Antigravity CLI and `pi`.
+Apps that keep colors in memory (sketchybar and Claude Code) are reloaded by
+`theme/theme.sh`. Hosts without the `personal` role skip theme files for Claude
+Code, Antigravity CLI and `pi`.
 
 On `gui` Macs, `theme/desktop.py` renders a wallpaper for each mode and `theme`
 applies it on every display unless `dotfiles.desktopPicture = false` is set in

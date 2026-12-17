@@ -35,9 +35,9 @@ lib.mkIf (lib.elem "gui" cfg.roles && pkgs.stdenv.hostPlatform.isDarwin) {
       # launchd starts AeroSpace without the Nix profile on PATH, so the
       # workspace-change callback could not find sketchybar.
       exec.env-vars.PATH = "${config.home.profileDirectory}/bin:\${PATH}";
-      # Cmd-Alt-A, T and R bring Rex, or Ghostty on tmux where Rex isn't
-      # installed, onto the code workspace, then go to the agent that needs
-      # you or open the Inbox on its Tasks tabs or on Needs you. ws switches
+      # Cmd-Alt-A, T and R bring Rex onto the code workspace, then go to
+      # the agent that needs you or open the Inbox on its Tasks tabs or on
+      # Needs you. ws switches
       # to the code workspace itself after checking what had focus, so
       # Cmd-Alt-A from another workspace doesn't treat Rex's background
       # session as already looked at.

@@ -15,7 +15,6 @@ type ID uint32
 // Terminal is what the terminal showing a program can do with images.
 type Terminal struct {
 	Draws bool // it draws Kitty images
-	Tmux  bool // the program runs inside tmux, which passes images through
 }
 
 // Image sends a PNG as image id, in chunks as the protocol requires, and
@@ -37,14 +36,9 @@ func (t Terminal) Image(png []byte, id ID, cols, rows int) string {
 	return b.String()
 }
 
-// graphics wraps a Kitty graphics command, and inside tmux passes it through
-// to the terminal, which needs tmux's allow-passthrough.
-func (t Terminal) graphics(cmd string) string {
-	s := "\x1b_G" + cmd + "\x1b\\"
-	if t.Tmux {
-		return "\x1bPtmux;" + strings.ReplaceAll(s, "\x1b", "\x1b\x1b") + "\x1b\\"
-	}
-	return s
+// graphics wraps a Kitty graphics command.
+func (Terminal) graphics(cmd string) string {
+	return "\x1b_G" + cmd + "\x1b\\"
 }
 
 // Placeholders are the cells image id shows over, cols by rows, as text:

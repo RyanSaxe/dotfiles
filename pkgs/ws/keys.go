@@ -18,9 +18,8 @@ import (
 // binding comes from.
 type key struct{ keys, does, from string }
 
-// keysPopup lists the keys where ws runs. In Rex they are init.lua's
-// bindings, then Rex's own Mac shortcuts, and in tmux the list kept by hand
-// beside tmux.conf.
+// keysPopup lists Rex's keys: init.lua's bindings, then Rex's default Mac
+// shortcuts.
 func keysPopup(b mux.Backend) popup.Popup {
 	return popup.Popup{
 		Noun: "keys", OneLine: true,
@@ -30,8 +29,6 @@ func keysPopup(b mux.Backend) popup.Popup {
 			var err error
 			if r, ok := b.(mux.Rex); ok {
 				keys, err = rexKeys(r)
-			} else {
-				keys, err = tmuxKeys()
 			}
 			width := 0
 			for _, k := range keys {
@@ -73,19 +70,9 @@ func rexKeys(r mux.Rex) ([]key, error) {
 	return keys, err
 }
 
-// tmuxKeys is keys.tsv below its header: the app, the keys and what they do.
-func tmuxKeys() ([]key, error) {
-	lines, err := tsv(filepath.Join(home, ".config", "tmux", "keys.tsv"))
-	var keys []key
-	for _, f := range lines[min(1, len(lines)):] {
-		keys = append(keys, key{f[1], f[2], f[0]})
-	}
-	return keys, err
-}
-
 // tsv is the three tab-separated fields on each line of file.
 func tsv(file string) ([][]string, error) {
-	data, err := os.ReadFile(file) //nolint:gosec // reads local Rex or tmux keymap TSV from ~/.config
+	data, err := os.ReadFile(file) //nolint:gosec // reads local Rex keymap TSV from ~/.config
 	var lines [][]string
 	for i, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if f := strings.Split(line, "\t"); len(f) == 3 {

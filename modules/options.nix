@@ -100,7 +100,7 @@ in
       enable = mkOption {
         type = types.nullOr types.bool;
         default = null;
-        description = "Whether a Mac configures Rex. Defaults to true when the host has the personal role, and false otherwise so work Macs can opt in explicitly.";
+        description = "Whether a Mac configures Rex. Defaults to true when the host has the gui role.";
       };
       tailscale = mkOption {
         type = types.bool;

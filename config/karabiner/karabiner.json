@@ -46,7 +46,6 @@
                     "bundle_identifiers": [
                       "^com\\.apple\\.Terminal$",
                       "^com\\.googlecode\\.iterm2$",
-                      "^com\\.mitchellh\\.ghostty$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^org\\.alacritty$",
                       "^com\\.github\\.wez\\.wezterm$",
@@ -74,7 +73,6 @@
                     "bundle_identifiers": [
                       "^com\\.apple\\.Terminal$",
                       "^com\\.googlecode\\.iterm2$",
-                      "^com\\.mitchellh\\.ghostty$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^org\\.alacritty$",
                       "^com\\.github\\.wez\\.wezterm$",
@@ -102,7 +100,6 @@
                     "bundle_identifiers": [
                       "^com\\.apple\\.Terminal$",
                       "^com\\.googlecode\\.iterm2$",
-                      "^com\\.mitchellh\\.ghostty$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^org\\.alacritty$",
                       "^com\\.github\\.wez\\.wezterm$",
@@ -130,7 +127,6 @@
                     "bundle_identifiers": [
                       "^com\\.apple\\.Terminal$",
                       "^com\\.googlecode\\.iterm2$",
-                      "^com\\.mitchellh\\.ghostty$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^org\\.alacritty$",
                       "^com\\.github\\.wez\\.wezterm$",
@@ -163,7 +159,6 @@
                     "bundle_identifiers": [
                       "^com\\.apple\\.Terminal$",
                       "^com\\.googlecode\\.iterm2$",
-                      "^com\\.mitchellh\\.ghostty$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^org\\.alacritty$",
                       "^com\\.github\\.wez\\.wezterm$",
@@ -191,7 +186,6 @@
                     "bundle_identifiers": [
                       "^com\\.apple\\.Terminal$",
                       "^com\\.googlecode\\.iterm2$",
-                      "^com\\.mitchellh\\.ghostty$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^org\\.alacritty$",
                       "^com\\.github\\.wez\\.wezterm$",

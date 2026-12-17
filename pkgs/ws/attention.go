@@ -22,22 +22,8 @@ import (
 // the task level from the vault. The files under ~/.local/state/ws are what
 // --watch last published, for sketchybar and the Inbox popup to read.
 
-// agentBackend is the multiplexer whose agents count. Outside a terminal, as
-// the --watch job runs, it follows ws focus: Rex when it's installed, and
-// tmux otherwise.
-func agentBackend(b mux.Backend) mux.Backend {
-	if b.Inside() {
-		return b
-	}
-	if _, err := exec.LookPath("rex"); err == nil {
-		return mux.Rex{}
-	}
-	return b
-}
-
 // needRank ranks an agent that needs you, most urgent first: failed, then
-// blocked, then done. tmux's bell doesn't say why it rang, so an agent that
-// rang ranks with blocked.
+// blocked, then done.
 func needRank(p mux.Pane) int {
 	switch p.Status {
 	case mux.Error:
@@ -137,7 +123,6 @@ func vaultTaskLevel(now time.Time) (string, error) {
 }
 
 func attention(b mux.Backend, watch bool) error {
-	b = agentBackend(b)
 	if watch {
 		return watchAttention(b)
 	}
@@ -352,8 +337,7 @@ func nextAgent(s mux.Snapshot, last string) (mux.Pane, bool) {
 // jumpToAgent goes to the next agent in s, the way the Agents tab does,
 // and remembers it for the next jump. s and read are what b.Snapshot
 // returned, and read matters only when s has no agent. It works outside any
-// terminal, as from an AeroSpace key, when b names the Rex app or tmux client
-// to switch.
+// terminal, as from an AeroSpace key, when b names the Rex app to switch.
 func jumpToAgent(b mux.Backend, s mux.Snapshot, read error) error {
 	last, _ := os.ReadFile(filepath.Join(stateDir, "last-jump"))
 	next, ok := nextAgent(s, string(last))

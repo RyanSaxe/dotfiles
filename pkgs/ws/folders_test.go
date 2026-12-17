@@ -80,11 +80,28 @@ func setupGoPopupFixture(t *testing.T) goPopupHarness {
 	writeNote(t, scratch, ".config/ws/bookmarks", "~/notes\n~/Projects/quiet\n")
 
 	calls := filepath.Join(t.TempDir(), "calls")
-	onPath(t, "tmux", `echo "$*" >> `+calls+`
-case "$2" in
-list-panes) printf 'Projects/busy\t11\t%%1\t\tzsh\t/elsewhere\t0\t0\t@1\t\tbusy\nProjects/busy\t01\t%%3\t\tzsh\t/elsewhere\t0\t0\t@3\tquiet/feature\tfeature\nProjects/busy\t01\t%%4\t\tnvim\t/elsewhere\t0\t0\t@4\tquiet/feature\tREADME\nscratch\t11\t%%2\t\tzsh\t/elsewhere\t0\t0\t@2\t\tscratch\n';;
+	onPath(t, "rex", `echo "$*" >> `+calls+`
+case "$*" in
+*"do -"*)
+  cat >/dev/null
+  cat <<'EOF'
+{"sessions":[{"id":"s:busy","label":"Projects/busy"},{"id":"s:scratch","label":"scratch"}],
+ "panes":[
+  {"session":"s:busy","label":"Projects/busy","id":"b1","tab":"w1","focused":true,"landing":true,"visible":true,"program":"zsh","folder":"/elsewhere"},
+  {"session":"s:busy","label":"Projects/busy","id":"b3","tab":"w3","tab_name":"quiet/feature","focused":true,"landing":false,"visible":false,"program":"zsh","folder":"/elsewhere"},
+  {"session":"s:busy","label":"Projects/busy","id":"b4","tab":"w4","tab_name":"quiet/feature","focused":true,"landing":false,"visible":false,"program":"nvim","folder":"/elsewhere"},
+  {"session":"s:scratch","label":"scratch","id":"b2","tab":"w2","focused":true,"landing":true,"visible":true,"program":"zsh","folder":"/elsewhere"}
+ ]}
+EOF
+  ;;
+*"window ls"*)
+  printf '{"windows":[{"window_id":"w1","layers":[{"blocks":[{"block_id":"b1"}]}]},{"window_id":"w3","layers":[{"blocks":[{"block_id":"b3"}]}]},{"window_id":"w4","layers":[{"blocks":[{"block_id":"b4"}]}]}]}\n'
+  ;;
+*"block call"*)
+  printf '{"owner":"","desired":[]}\n'
+  ;;
 esac`)
-	p := goPopup(mux.Detect(func(k string) string { return map[string]string{"TMUX": "/tmp/tmux-501/default,1,0"}[k] }, ""), foldersTab)
+	p := goPopup(mux.Detect(func(k string) string { return map[string]string{"REX_BLOCK": "b99", "REX_SESSION": "s:other"}[k] }, ""), foldersTab)
 	ctrlX := p.Actions[slices.IndexFunc(p.Actions, func(a popup.Action) bool { return a.Key == "ctrl+x" })]
 	return goPopupHarness{p: p, ctrlX: ctrlX, calls: calls}
 }
@@ -115,8 +132,8 @@ func checkFoldersTab(t *testing.T, h goPopupHarness) {
 	if msg := enter.Run(folders[1])(); msg != popup.Quit {
 		t.Errorf("Enter on busy gave %v, want the popup to close", msg)
 	}
-	if got := readNote(t, filepath.Dir(h.calls), "calls"); !strings.Contains(got, "switch-client -t @1\n") {
-		t.Errorf("Enter on busy, which has a session, ran tmux with\n%s", got)
+	if got := readNote(t, filepath.Dir(h.calls), "calls"); !strings.Contains(got, "do session.select session_id=s:busy window_id=w1\n") {
+		t.Errorf("Enter on busy, which has a session, ran rex with\n%s", got)
 	}
 	checkFoldersCtrlX(t, h, early, folders)
 }
@@ -124,17 +141,17 @@ func checkFoldersTab(t *testing.T, h goPopupHarness) {
 func checkFoldersCtrlX(t *testing.T, h goPopupHarness, early, folders []popup.Row) {
 	t.Helper()
 	checkFoldersCtrlXAvailability(t, h, early, folders)
-	if got := h.confirmClose(t, folders[1], "n"); strings.Contains(got, "kill-") {
-		t.Errorf("Ctrl-X on busy, answered n, ran tmux with\n%s", got)
+	if got := h.confirmClose(t, folders[1], "n"); strings.Contains(got, "window close") || strings.Contains(got, "kill ") {
+		t.Errorf("Ctrl-X on busy, answered n, ran rex with\n%s", got)
 	}
 	// busy's session holds quiet/feature's two tabs too, so closing busy
 	// closes only its own tab, and closing quiet/feature closes its two in one
-	// command, which tmux finishes even when ws runs in the first.
-	if got := h.confirmClose(t, folders[1], "y"); !strings.Contains(got, "kill-window -t @1\n") || strings.Contains(got, "kill-session") {
-		t.Errorf("Ctrl-X on busy, answered y, ran tmux with\n%s", got)
+	// command.
+	if got := h.confirmClose(t, folders[1], "y"); !strings.Contains(got, "window close -s s:busy w1\n") || strings.Contains(got, "kill ") {
+		t.Errorf("Ctrl-X on busy, answered y, ran rex with\n%s", got)
 	}
-	if got := h.confirmClose(t, folders[0], "y"); !strings.Contains(got, "kill-window -t @3 ; kill-window -t @4\n") || strings.Contains(got, "kill-session") {
-		t.Errorf("Ctrl-X on quiet/feature, answered y, ran tmux with\n%s", got)
+	if got := h.confirmClose(t, folders[0], "y"); !strings.Contains(got, "window close -s s:busy w3 w4\n") || strings.Contains(got, "kill ") {
+		t.Errorf("Ctrl-X on quiet/feature, answered y, ran rex with\n%s", got)
 	}
 }
 
@@ -170,8 +187,8 @@ func checkSessionsTab(t *testing.T, h goPopupHarness) {
 	}
 	// scratch is a session with nothing else in it, so closing it closes the
 	// session.
-	if got := h.confirmClose(t, sessions[2], "y"); !strings.Contains(got, "kill-session -t =scratch\n") {
-		t.Errorf("Ctrl-X on scratch, answered y, ran tmux with\n%s", got)
+	if got := h.confirmClose(t, sessions[2], "y"); !strings.Contains(got, "kill s:scratch\n") {
+		t.Errorf("Ctrl-X on scratch, answered y, ran rex with\n%s", got)
 	}
 }
 
@@ -272,7 +289,7 @@ func TestCtrlTMakesAWorktreeOfTheProjectWsRunsIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Chdir(filepath.Join(projects, "mine"))
-	onPath(t, "tmux", "exit 0") // a tmux server with no sessions
+	onPath(t, "rex", `case "$*" in *"do -"*) cat >/dev/null; printf '{"sessions":{},"panes":{}}\n';; esac`)
 
 	p := goPopup(mux.Detect(func(string) string { return "" }, ""), worktreesTab)
 	rows, err := p.Load(worktreesTab, func([]popup.Row) {})

@@ -1,7 +1,7 @@
 # ws
 
-`ws` opens folders, worktrees and pull requests in Rex or tmux sessions and
-tabs, and draws the popups that move between them.
+`ws` opens folders, worktrees and pull requests in Rex sessions and tabs, and
+draws the popups that move between them.
 
 `ws` can grow, but keep it lean. A feature earns its lines by doing something
 Ryan uses every day, extends a popup or command that exists before it adds one,
@@ -15,9 +15,9 @@ their own:
 - `popup`: the frame every popup shares, fzf's matching, terminal captures
 - `kitty`: images drawn with Kitty's Unicode placeholders
 - `markdown`: markdown for a pane, with pictures and mermaid diagrams
-- `mux`: Rex and tmux sessions, tabs and panes, read in one `Snapshot` with each
-  pane's tab, what it runs, its agent's status and whether it needs you, the
-  places folders are open in, and the actions on them
+- `mux`: Rex sessions, tabs and panes, read in one `Snapshot` with each pane's
+  tab, what it runs, its agent's status and whether it needs you, the places
+  folders are open in, and the actions on them
 - `layout`: session layouts and shell quoting
 
 The command in this folder holds everything that knows Ryan's setup: the CLI,
@@ -33,10 +33,10 @@ or keys stays in its file.
 
 ## What ws keeps
 
-State lives with the tools. git owns worktrees and branches, Rex and tmux own
-sessions, tabs and agent statuses, and gh owns pull requests. `ws` asks them
-each time and keeps no copy. What it does keep is in `~/.local/state/ws`.
-`XDG_STATE_HOME` moves that folder, so a scratch run can use its own.
+State lives with the tools. git owns worktrees and branches, Rex owns sessions,
+tabs and agent statuses, and gh owns pull requests. `ws` asks them each time and
+keeps no copy. What it does keep is in `~/.local/state/ws`. `XDG_STATE_HOME`
+moves that folder, so a scratch run can use its own.
 
 `ws attention --watch` runs as a launchd agent on each Mac with the `gui` role,
 and writes the files sketchybar and the Inbox popup read:
@@ -82,10 +82,8 @@ reads the file and swaps the whole new file in.
 - Anything `ws` must track itself is a named type that lists its states, with
   one function that moves between them. Never spread flags across the code to
   stand for a state.
-- A load reads the multiplexer once, with `Snapshot`, and never asks it about
-  one row at a time.
-- A new fact about sessions or panes goes into both backends' `Snapshot`. A
-  backend that can't know it leaves the field empty, and a status Open.
+- A load reads Rex once, with `Snapshot`, and never asks it about one row at a
+  time.
 - Tests guard what a popup author or a person relies on, through the packages'
   public API: what Load, Fetch and the actions receive, what Esc does, the order
   Match ranks in. They never assert on private fields or rendered text.
@@ -96,4 +94,4 @@ reads the file and swaps the whole new file in.
 
 Check a change with `go vet ./...`, `gofmt -l .` and `go test ./...`, then build
 it from the repository root with `nix build .#ws`. Try a popup in a scratch Rex
-session or a `tmux -L` server, never your working ones.
+session, never your working ones.

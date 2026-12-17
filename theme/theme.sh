@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # theme [dark|light] switches every app between light and dark. Given a
-# mode, it sets macOS's appearance first, so macOS, Rex and Ghostty's
-# colors change too. Without one it follows macOS, which is how sketchybar
-# runs it when the appearance changes and how each home switch runs it.
+# mode, it sets macOS's appearance first, so macOS and Rex's colors change
+# too. Without one it follows macOS, which is how sketchybar runs it when
+# the appearance changes and how each home switch runs it.
 #
 # Each home switch renders every theme file for both modes, into
 # ~/.config/theme/dark and light. Apps read the link of the same name
@@ -114,25 +114,6 @@ function run(argv) {
 JS
 fi
 
-# tmux, Ghostty and sketchybar keep colors in memory, so each re-reads its
-# own. tmux servers are sockets in tmux's folder, which /tmp and
-# /private/tmp can both name on macOS. A stale socket is skipped.
-seen=""
-for sockets in "${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)" "/private/tmp/tmux-$(id -u)"; do
-  [[ -d $sockets ]] || continue
-  if [[ -n $seen && $sockets -ef $seen ]]; then continue; fi
-  seen=$sockets
-  for socket in "$sockets"/*; do
-    [[ -S $socket ]] || continue
-    if tmux -S "$socket" source-file -q "$dir/tmux-colors.conf" 2>/dev/null; then
-      tmux -S "$socket" list-clients -F '#{client_name}' 2>/dev/null |
-        while read -r client; do
-          tmux -S "$socket" refresh-client -t "$client" -S 2>/dev/null || true
-        done
-    fi
-  done
-done
-pkill -USR2 -x ghostty 2>/dev/null || true
 # Claude Code re-reads its themes when an entry in ~/.claude/themes
 # changes. Its link there still names the same file after the swap, so
 # touching the link is the change.

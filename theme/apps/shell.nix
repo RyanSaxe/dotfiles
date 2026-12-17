@@ -7,7 +7,7 @@
     export COLORFGBG='${if mode == "dark" then "15;0" else "0;15"}'
     ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=${t.faint}'
     # Naming the mode stops fzf asking the terminal, whose answer leaks into
-    # tmux popups as text.
+    # floating popups as text.
     typeset -ga FZF_THEME_COLORS=(
       "--color=${mode},bg+:${t.raised},bg:${t.background},border:${t.border}"
       "--color=fg:${t.text},fg+:${t.text},hl:${t.accent},hl+:${t.second}"

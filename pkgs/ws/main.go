@@ -1,7 +1,7 @@
-// Ws opens folders, worktrees and pull requests as terminal sessions, in Rex
-// or tmux, with an agent started in them, and offers popups to move between
-// them. State lives with the tools: git owns worktrees and branches, and the
-// multiplexer owns sessions and tabs, named after their folder.
+// Ws opens folders, worktrees and pull requests as Rex sessions and tabs,
+// with an agent started in them, and offers popups to move between them.
+// State lives with the tools: git owns worktrees and branches, and Rex owns
+// sessions and tabs, named after their folder.
 package main
 
 import (
@@ -27,8 +27,8 @@ import (
 var (
 	home, _      = os.UserHomeDir()
 	worktreeRoot = filepath.Join(home, "worktrees")
-	// interactive means a person ran ws, so it may change what their app or
-	// tmux client shows. An agent's output is not a terminal.
+	// interactive means a person ran ws, so it may change what their Rex app
+	// shows. An agent's output is not a terminal.
 	interactive = isatty.IsTerminal(os.Stdout.Fd())
 	layoutsDir  = filepath.Join(configDir, "layouts")
 )
@@ -102,7 +102,7 @@ type start struct {
 }
 
 // open shows dir's place, making it from the layout when there is none.
-// Outside Rex and tmux there is no terminal to make one in, so it fails when
+// Outside Rex there is no terminal to make one in, so it fails when
 // the caller needs the place, and prints the folder otherwise.
 func open(b mux.Backend, dir string, s start, needsPlace bool) error {
 	snap, err := b.Snapshot()
@@ -126,7 +126,7 @@ func findOrOpenPlace(b mux.Backend, snap mux.Snapshot, dir string, s start, need
 	}
 	if !b.Inside() {
 		if needsPlace {
-			return mux.Place{}, false, errors.New("there is no terminal to open a session in, so run this inside Rex or tmux")
+			return mux.Place{}, false, errors.New("there is no terminal to open a session in, so run this inside Rex")
 		}
 		return mux.Place{}, false, nil
 	}
@@ -165,7 +165,7 @@ func openNewPlace(b mux.Backend, snap mux.Snapshot, dir string, s start) (mux.Pl
 // run leaves what the user sees alone.
 func runInTab(b mux.Backend, dir string, command []string) error {
 	if !b.Inside() {
-		return errors.New("there is no terminal to open a tab in, so run this inside Rex or tmux")
+		return errors.New("there is no terminal to open a tab in, so run this inside Rex")
 	}
 	snap, err := b.Snapshot()
 	if err != nil {
@@ -548,7 +548,7 @@ func git(dir string, args ...string) (string, error) {
 // runIn runs a program in dir and returns its trimmed output. A failure
 // reads as what the program printed to stderr.
 func runIn(dir, name string, args ...string) (string, error) {
-	cmd := exec.Command(name, args...) //nolint:gosec // callers invoke fixed local CLI binaries (git, gh, rex, tmux, etc.)
+	cmd := exec.Command(name, args...) //nolint:gosec // callers invoke fixed local CLI binaries (git, gh, rex, etc.)
 	cmd.Dir = dir
 	var stderr strings.Builder
 	cmd.Stderr = &stderr

@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 # The "R" review letter: the same shape as the agent "A", answering the
 # neighbouring question: is there GitHub work waiting on me. Alt-R in Rex
-# or tmux opens the Inbox popup on Needs you.
+# opens the Inbox popup on Needs you.
 #
 # `ws attention --watch` asks GitHub every 5 minutes and publishes:
 # - ci:     a failing check on one of your pull requests needs you

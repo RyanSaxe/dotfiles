@@ -1,9 +1,8 @@
 # ws
 
-`ws` opens folders, worktrees and pull requests in Rex or tmux sessions and
-tabs, and renders fuzzy popups for switching, diffs, GitHub reviews and vault
-tasks. Run `ws --help` for all commands or `ws COMMAND --help` for flags and
-examples.
+`ws` opens folders, worktrees and pull requests in Rex sessions and tabs, and
+renders fuzzy popups for switching, diffs, GitHub reviews and vault tasks. Run
+`ws --help` for all commands or `ws COMMAND --help` for flags and examples.
 
 ## Commands
 
@@ -24,8 +23,8 @@ ws agent                            # print the default agent, model and effort
 ```
 
 Without `--force`, `ws rm` refuses dirty worktrees and keeps unmerged branches.
-Outside Rex and tmux, `ws new`, `ws pr` and `ws project` create the directory
-and print its path.
+Outside Rex, `ws new`, `ws pr` and `ws project` create the directory and print
+its path.
 
 ## Places
 
@@ -148,15 +147,13 @@ empty), `{pr}`, `{file}`, `{dir}` and `{name}`. Built-in layouts also include
 | Alt-C        | Theme             | Light/dark toggle and popup mascot                               |
 | Alt-/        | Keys              | Every key binding and where it is configured                     |
 
-Keys are bound in `config/rex/init.lua` (Rex) and `config/tmux/tmux.conf`
-(tmux). In Rex, pressing another popup key switches popups immediately
-(`Alt-Shift-S` opens Rex's own Change Session); tmux ignores popup keys while a
-popup is open. Files opens over Go (`Esc` returns to Go). From a shell,
-`ws pick NAME` opens any popup (`go`, `worktrees`, `sessions`, `agents`,
-`inbox`/`reviews`, `tasks`, `files`), and `ws pick go --json` or
-`ws pick agents --json` prints items for Rex's native command-palette pickers
-(`ws_go` and `ws_agents` in `config/rex/init.lua`, paired with
-`ws open DIR --client ID`); see `ws pick --help` for shared keys.
+Keys are bound in `config/rex/init.lua`. Pressing another popup key switches
+popups immediately (`Alt-Shift-S` opens Rex's own Change Session). Files opens
+over Go (`Esc` returns to Go). From a shell, `ws pick NAME` opens any popup
+(`go`, `worktrees`, `sessions`, `agents`, `inbox`/`reviews`, `tasks`, `files`),
+and `ws pick go --json` or `ws pick agents --json` prints items for Rex's native
+command-palette pickers (`ws_go` and `ws_agents` in `config/rex/init.lua`,
+paired with `ws open DIR --client ID`); see `ws pick --help` for shared keys.
 
 **Shared navigation:** type to filter (typing a project name on Worktrees floats
 its worktrees to the top), arrows or `Ctrl-J`/`Ctrl-K` to move,
@@ -196,21 +193,11 @@ or **green** (done only). `Cmd-Alt-A` (`ws focus agent`) cycles within the
 highest active urgency level (failed → blocked → done, oldest first), or across
 all agents when none need you.
 
-`ws` reads each multiplexer's native tracking:
-
-- **tmux:** detects Claude Code, Codex, Antigravity, `pi` and Copilot CLI in the
-  process table. A window bell while no client views that window sets the
-  attention level to `waiting` (peach, ranked with blocked), because a bell
-  cannot distinguish waiting from done; see
-  [ai-harness/README.md](../ai-harness/README.md#agents-that-need-you). Go →
-  Agents shows `working` while the window outputs and `idle` otherwise. Because
-  tmux tracks bells and output per window, adjacent shell panes in the same
-  window share those signals.
-- **Rex:** a blocked agent needs you while its pane is not visible in a focused
-  Rex window; a failed or done agent needs you until a focused Rex window shows
-  its tab (including agents in split panes beside a focused shell).
-  `ws attention --watch` records failed and done reports visible in the focused
-  tab so looking away does not re-trigger them.
+`ws` reads Rex's native status tracking: a blocked agent needs you while its
+pane is not visible in a focused Rex window; a failed or done agent needs you
+until a focused Rex window shows its tab (including agents in split panes beside
+a focused shell). `ws attention --watch` records failed and done reports visible
+in the focused tab so looking away does not re-trigger them.
 
 ## Inbox
 
@@ -274,6 +261,6 @@ no vault and sketchybar's `T` stays off.
 
 ## What ws keeps
 
-`ws` queries git, Rex, tmux and `gh` live. Its own state lives under
+`ws` queries git, Rex and `gh` live. Its own state lives under
 `~/.local/state/ws`; see
 [pkgs/ws/AGENTS.md](../pkgs/ws/AGENTS.md#what-ws-keeps).

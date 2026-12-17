@@ -11,24 +11,24 @@ separate flake with their own host file and secrets; see
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/layout-dark.svg">
-  <img alt="Dotfiles host, role, and module layout. hosts/mac.nix (aarch64-darwin) enables the gui, base, and personal roles. hosts/linux.nix (x86_64-linux) enables the base, personal, and rex-server roles. Each role enables its modules: gui enables ghostty, aerospace, sketchybar, karabiner, macos, darwin/macos, and darwin/homebrew; base enables zsh, git, tmux, neovim, packages, ws, agents, secrets, and darwin/codex; personal enables rex plus personal extras in agents, packages, and theme; rex-server enables the rex-server systemd user service." src="../assets/layout-light.svg">
+  <img alt="Dotfiles host, role, and module layout. hosts/mac.nix (aarch64-darwin) enables the gui, base, and personal roles. hosts/linux.nix (x86_64-linux) enables the base, personal, and rex-server roles. Each role enables its modules: gui enables rex, aerospace, sketchybar, karabiner, macos, darwin/macos, and darwin/homebrew; base enables zsh, git, neovim, packages, ws, agents, secrets, darwin/codex, and rex-server on Linux; personal enables personal extras in agents, packages, byor, and theme." src="../assets/layout-light.svg">
 </picture>
 
-| Role         | Adds                                                       |
-| ------------ | ---------------------------------------------------------- |
-| `base`       | Shell, editor, CLI tools and agent settings                |
-| `gui`        | Mac window manager, status bar, fonts, apps and settings   |
-| `personal`   | Claude Code, Antigravity CLI, Rex config and byor rules    |
-| `rex-server` | Rex server as a systemd user service                       |
+| Role         | Adds                                                                 |
+| ------------ | -------------------------------------------------------------------- |
+| `base`       | Shell, editor, CLI tools, agent settings and `rex-server` on Linux   |
+| `gui`        | Rex, Mac window manager, status bar, fonts, apps and settings        |
+| `personal`   | Claude Code, Antigravity CLI, Tailscale for Rex and byor rules       |
+| `rex-server` | Explicit opt-in for the Rex server systemd user service on Linux     |
 
 Some modules check a second role (`packages` adds fonts for `gui`, plus `pi` and
-Python for `personal`). `dotfiles.rex.enable` lets a non-personal Mac opt in to
-Rex, and `dotfiles.rex.tailscale` controls Rex's built-in Tailscale server
-(defaulting to `true` on `personal` hosts and `false` otherwise). The `theme`
-module applies everywhere.
+Python for `personal`). `dotfiles.rex.enable` defaults to `true` on `gui` Macs
+and can be set to `false` to opt out; `dotfiles.rex.tailscale` controls Rex's
+built-in Tailscale server (defaulting to `true` on `personal` hosts and `false`
+otherwise). The `theme` module applies everywhere.
 
-Rex is the primary terminal. tmux (with Ghostty on macOS) is configured with the
-same key bindings and popups for machines without Rex.
+Rex is the terminal on every host: the macOS app on `gui` Macs and `rex-server`
+on `base` Linux hosts.
 
 ## Files
 
@@ -41,7 +41,7 @@ modules/
   darwin/           nix-darwin macOS settings, Homebrew casks and /etc/codex
   codex-managed.nix files Codex's managed hooks read in /etc/codex
 theme/              color meanings, per-app templates and the `theme` script
-pkgs/               ws (Go), pair package and tmux patch
+pkgs/               ws (Go) and pair package
 config/             raw program configs symlinked from this checkout
 ai-harness/         agent instructions, references, skills and hooks
 secrets/            secrets.yaml encrypted to the age keys in .sops.yaml

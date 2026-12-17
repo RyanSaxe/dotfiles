@@ -15,12 +15,7 @@ opt.swapfile = false -- worktrees and short-lived review sessions do not need sw
 -- which hardcodes `single` only while this is unset.
 opt.winborder = "rounded"
 
--- Every cursor shape keeps the cell's full HEIGHT; only width varies.
--- Load-bearing beyond taste: ghostty's frame shader infers the display
--- scale from the cursor height (iCurrentCursor.w), so nvim's stock
--- `r-cr-o:hor20` — a bar 20% of a cell tall — reads as a 1x display and
--- collapses the frame ring to half its width the moment you enter
--- Replace mode. Block there keeps the probe honest.
+-- Every cursor shape keeps the cell's full height; only width varies.
 vim.opt.guicursor = "n-v-c-sm-r-cr-o:block,i-ci-ve:ver25,t:block-blinkon500-blinkoff500-TermCursor"
 
 -- No remote plugins in use: skip the provider probes (python3's alone
@@ -53,9 +48,8 @@ vim.opt.fillchars:append({
   verthoriz = "│",
 })
 
--- snacks.nvim recognizes kitty, Ghostty and WezTerm by name but not Rex,
--- which draws the same Kitty graphics, so in Rex it's told so before it
--- loads (plugins/images.lua).
+-- snacks.nvim does not recognize Rex by name yet, even though Rex draws the
+-- same Kitty graphics, so tell snacks before it loads (plugins/images.lua).
 if vim.env.TERM_PROGRAM == "rex" then
   vim.env.SNACKS_KITTY = "true"
 end

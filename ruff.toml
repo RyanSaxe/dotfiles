@@ -29,7 +29,7 @@ ignore = [
   # Long signatures are fine once parameters past the first two are
   # keyword-only (enforced by PLR0917 below).
   "PLR0913",
-  # Dotfiles hook and utility scripts invoke trusted local CLIs (git, tmux,
+  # Dotfiles hook and utility scripts invoke trusted local CLIs (git, rex,
   # linters) via fixed argument lists, never shell=True.
   "S603",
   "S607",

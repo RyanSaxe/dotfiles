@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -16,12 +15,10 @@ import (
 )
 
 // AeroSpace's Cmd-Alt-A, T and R run `ws focus`, which checks what had focus,
-// switches to the code workspace, brings the terminal onto it and acts there:
-// Rex when it's installed, and otherwise Ghostty on tmux.
+// switches to the code workspace, brings Rex onto it and acts there.
 
 const (
 	rexBundle     = "com.superlogical.rex"
-	ghosttyBundle = "com.mitchellh.ghostty"
 	codeWorkspace = "code"
 )
 
@@ -34,11 +31,10 @@ func focus(what string) error {
 		return err
 	}
 	if _, ok := pickWindow(ws); !ok {
-		// Rex shows no window, so it may not be running. open fails only
-		// when no app has the bundle ID. -g leaves the window where it is,
-		// for bringToCode to move.
+		// Rex shows no window, so it may not be running. -g leaves the
+		// window where it is, for bringToCode to move.
 		if _, err := runIn("", "open", "-g", "-b", rexBundle); err != nil {
-			return focusTmux(what)
+			return err
 		}
 		if ws, err = appWindows(rexBundle); err != nil {
 			return err
@@ -213,8 +209,7 @@ func followFocus(changed func()) {
 
 // watched gives a Rex backend what you're looking at that the server can't
 // tell it: the session Rex's window shows while Rex has focus, and the done
-// or error records the --watch job saw you looking at as they came in. tmux
-// keeps both itself.
+// or error records the --watch job saw you looking at as they came in.
 func watched(b mux.Backend) mux.Backend {
 	r, ok := b.(mux.Rex)
 	if !ok {
@@ -228,55 +223,6 @@ func watchedRex(r mux.Rex, shown string) mux.Rex {
 	r.Shown = shown
 	_ = readJSON("seen.json", &r.Seen)
 	return r
-}
-
-// focusTmux goes to the next agent, or opens the Inbox popup on its Tasks
-// tabs or on Needs you, in the tmux client used last, starting Ghostty on
-// tmux's main session when no client is attached.
-func focusTmux(what string) error {
-	client, err := ensureTmuxClient()
-	if err != nil {
-		return err
-	}
-	if what == "agent" {
-		t := mux.Tmux{Client: client}
-		s, err := t.Snapshot()
-		return jumpToAgent(t, s, err)
-	}
-	// Run from outside tmux, the popup would otherwise belong to the session
-	// used last, which may not be the one the client shows.
-	pane, err := runIn("", "tmux", "display-message", "-c", client, "-p", "#{pane_id}")
-	if err != nil {
-		return err
-	}
-	_, err = runIn("", "tmux", "display-popup", "-c", client, "-t", pane, "-d", "#{pane_current_path}", "-h", "80%", "-w", "90%", "-E", "ws pick "+what)
-	return err
-}
-
-func ensureTmuxClient() (string, error) {
-	clients, _ := runIn("", "tmux", "list-clients", "-F", "#{client_activity} #{client_name}")
-	if client := newestClient(clients); client != "" {
-		ws, err := appWindows(ghosttyBundle)
-		if err != nil {
-			return "", err
-		}
-		return client, bringToCode(ghosttyBundle, ws)
-	}
-	if _, err := runIn("", "aerospace", "workspace", codeWorkspace); err != nil {
-		return "", err
-	}
-	if _, err := runIn("", "open", "-n", "-b", ghosttyBundle, "--args", "-e", "tmux", "new-session", "-A", "-s", "main"); err != nil {
-		return "", err
-	}
-	var client string
-	err := waitFor(func() error {
-		clients, _ = runIn("", "tmux", "list-clients", "-F", "#{client_activity} #{client_name}")
-		if client = newestClient(clients); client == "" {
-			return errors.New("tmux didn't start in Ghostty")
-		}
-		return nil
-	})
-	return client, err
 }
 
 // bringToCode switches to the code workspace and focuses the app's window
@@ -329,19 +275,6 @@ func pickWindow(ws []window) (window, bool) {
 		return window{}, false
 	}
 	return ws[0], true
-}
-
-// newestClient is the tmux client with the latest activity, from
-// list-clients' "ACTIVITY NAME" lines, or "" when none is attached.
-func newestClient(list string) string {
-	name, newest := "", -1
-	for line := range strings.SplitSeq(list, "\n") {
-		activity, client, ok := strings.Cut(line, " ")
-		if n, err := strconv.Atoi(activity); ok && err == nil && n > newest {
-			name, newest = client, n
-		}
-	}
-	return name
 }
 
 // waitFor retries try for up to 15 seconds, while an app starts.

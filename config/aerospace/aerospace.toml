@@ -1,6 +1,6 @@
 # AeroSpace: tiling window management.
 #
-# Chord grammar: plain alt is terminal control (tmux), alt-cmd is window
+# Chord grammar: plain alt is terminal control (Rex), alt-cmd is window
 # management, and shift turns a verb into its move variant.
 
 config-version = 2

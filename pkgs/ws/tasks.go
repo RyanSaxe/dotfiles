@@ -347,7 +347,7 @@ func taskActions(b mux.Backend, vault, project string) []popup.Action {
 		{Key: "enter", Help: "edit", Run: func(r popup.Row) tea.Cmd {
 			t := r.Data.(task)
 			edit := []string{"nvim", "+" + strconv.Itoa(t.Line), filepath.Join(vault, t.File)}
-			// Outside Rex and tmux there's no tab to open, so Neovim runs
+			// Outside Rex there's no tab to open, so Neovim runs
 			// in the popup.
 			if !b.Inside() {
 				cmd := exec.Command("nvim", "+"+strconv.Itoa(t.Line), filepath.Join(vault, t.File)) //nolint:gosec // opens vault note in local nvim

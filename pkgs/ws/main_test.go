@@ -435,8 +435,8 @@ func TestAFailedNewWorktreeLeavesNothingBehind(t *testing.T) {
 	worktreeRoot = t.TempDir()
 	t.Cleanup(func() { worktreeRoot = oldRoot })
 	project := filepath.Base(repo)
-	onPath(t, "tmux", `[ "$2" = list-panes ] && printf '`+project+`/taken\t11\t%%1\tagent\tclaude\t/elsewhere\t0\t0\t@1\t\tclaude\n'`)
-	b := mux.Detect(func(k string) string { return map[string]string{"TMUX": "/tmp/tmux-501/default,1,0"}[k] }, "")
+	onPath(t, "rex", `case "$*" in *"do -"*) cat >/dev/null; printf '{"sessions":[{"id":"s:taken","label":"`+project+`/taken"}],"panes":[{"session":"s:taken","label":"`+project+`/taken","id":"b1","tab":"w1","focused":true,"landing":true,"visible":true,"program":"claude","folder":"/elsewhere","status":"working"}]}\n';; esac`)
+	b := mux.Detect(func(k string) string { return map[string]string{"REX_BLOCK": "b0"}[k] }, "")
 	failsToStart := func(name string, s start) {
 		t.Helper()
 		if err := newWorktree(b, repo, name, "", s); err == nil {

@@ -10,14 +10,12 @@
     ./theme.nix
     ./zsh.nix
     ./git.nix
-    ./tmux.nix
     ./neovim.nix
     ./rex.nix
     ./rex-server.nix
     ./ws.nix
     ./agents.nix
     ./secrets.nix
-    ./ghostty.nix
     ./aerospace.nix
     ./karabiner.nix
     ./sketchybar.nix
